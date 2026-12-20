@@ -665,8 +665,9 @@ function cfgInit(){
 }
 
 /* ---------- Gemini REST call ---------- */
+const GEMINI_TIMEOUT_MS=12000;
 async function callGemini(key,model,system,user){
-  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),GEMINI_TIMEOUT_MS);
   try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
       method:"POST",
@@ -680,10 +681,15 @@ async function callGemini(key,model,system,user){
     return JSON.parse(t.replace(/^```(?:json)?\s*|\s*```$/g,""));
   }finally{clearTimeout(to)}
 }
-/* 503/429: wait about 1 second and retry the same model once, then fall back to other stable models */
+/* 429: wait 1s and retry the same model once, then fall back to other stable models.
+   503: wait 0.5s and retry the same model once, then fall back.
+   AbortError (timeout): never retry the same model; fall back to the next model immediately. */
 const RETRY_MS=1000;
+const RETRY_503_MS=500;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const isTimeout=e=>!!e&&e.name==="AbortError";
 const isBusy=e=>!!e&&(e.status===503||e.status===429);
+const canFallback=e=>isBusy(e)||isTimeout(e);
 function modelChain(first,skip){
   const chain=[first];
   const order=(FALLBACK[first]||MODELS.map(([m])=>m)).concat(MODELS.map(([m])=>m));
@@ -698,21 +704,23 @@ async function callChain(key,first,system,user,onStatus,skip){
       try{return {json:await callGemini(key,m,system,user),model:m}}
       catch(e){
         if(!isBusy(e))throw e;
-        lastErr=e;if(onStatus)onStatus({phase:"retry",model:m,status:e.status});
-        await sleep(RETRY_MS);
+        lastErr=e;
+        const wait=e.status===503?RETRY_503_MS:RETRY_MS;
+        if(onStatus)onStatus({phase:"retry",model:m,status:e.status,wait});
+        await sleep(wait);
         return {json:await callGemini(key,m,system,user),model:m};
       }
     }catch(e){
       lastErr=e;
-      if(!isBusy(e))throw e;
-      if(i<chain.length-1&&onStatus)onStatus({phase:"fallback",from:m,to:chain[i+1],status:e.status});
+      if(!canFallback(e))throw e;
+      if(i<chain.length-1&&onStatus)onStatus({phase:"fallback",from:m,to:chain[i+1],status:e.status,timedOut:isTimeout(e)});
     }
   }
   throw lastErr||new Error("no model");
 }
 function whyFail(e){
   const s=e&&e.status,m=(e&&e.message)||"";
-  if(e&&e.name==="AbortError")return "응답이 30초 안에 오지 않아 중단했습니다.";
+  if(e&&e.name==="AbortError")return `응답이 ${GEMINI_TIMEOUT_MS/1000}초 안에 오지 않아 중단했습니다.`;
   if(s===429)return `사용 한도를 넘었습니다(429). ${m}`;
   if(s===404)return `모델 이름을 찾을 수 없습니다(404). ${m}`;
   if(s===400||s===401||s===403)return `요청이 거부되었습니다(${s}). ${m}`;
@@ -730,8 +738,8 @@ async function convert(){
   go.disabled=true;st.textContent="교신문으로 바꾸는 중…";$("#cv-out").innerHTML="";
   const dead=new Set();
   const onStatus=info=>{
-    if(info.phase==="retry")st.textContent=`일시 오류(${info.status}) · 1초 뒤 ${info.model}로 다시 시도하는 중…`;
-    else{dead.add(info.from);st.textContent=`${info.from} 응답 불가(${info.status}) · ${info.to} 모델로 전환하는 중…`}
+    if(info.phase==="retry")st.textContent=`일시 오류(${info.status}) · ${info.wait/1000}초 뒤 ${info.model}로 다시 시도하는 중…`;
+    else{dead.add(info.from);st.textContent=`${info.from} ${info.timedOut?`${GEMINI_TIMEOUT_MS/1000}초 응답 없음`:`응답 불가(${info.status})`} · ${info.to} 모델로 전환하는 중…`}
   };
   try{
     let res=await callChain(key,model,sysPrompt(),usrPrompt(text),onStatus,dead);
