@@ -572,7 +572,8 @@ Phrase rules:
 - Never use the modal verbs may, might, can, could, should, would; avoid phrasal verbs and rare words when a plain word exists (slow down -> reduce speed); use the active voice; keep subject, verb and object together; put the action word before any condition ("Anchor if possible", not "If possible, anchor").
 - One idea per message. If the intent holds several ideas, split it into several messages in the order they should be sent (at most 6). Do not include the call-up of the vessel; the operator says it first.
 - Prefer these standard G1132 / SMCP phrases when they fit, changing only what is needed: ${STD}
-- Where a detail is not given, use a slot token: {v} vessel name, {ch} channel, {n} number, {place} place, {dir} direction, {t} time, {d} other detail. Keep any detail the operator did give, written in English (numbers spoken as digits, units stated). Use no other braces.
+- Never replace concrete content the operator actually wrote (a specific situation, hazard, cause, or target, such as "AIS not working", "engine failure", "fishing vessel operating", "floating object") with a slot token like {d}, {place} or any other slot. Do not omit or blur it. Translate that content directly into easy maritime English and keep it in the phrase.
+- Use a slot token ONLY when the operator omitted that detail: {v} vessel name, {ch} channel, {n} number, {place} place, {dir} direction, {t} time, {d} other detail. For example, use {place} only if the operator did not name the place, and use {v} only if no vessel name was given. Never use {d} or another slot to shorten or skip content the operator provided. Keep any detail the operator did give, written in English (numbers spoken as digits, units stated). Use no other braces.
 - ko is a natural Korean rendering of that English phrase. reply is the usual short vessel reply in English, or "". why is one short Korean sentence saying why this marker fits.
 - broadcast: "safety" if the operator asks for a safety warning broadcast to all stations (Securite), "routine" if it is a routine information broadcast to all ships, otherwise "none".
 - note is one short Korean sentence, only if the operator's wording is unsafe, ambiguous, lacks authority, or something could not be kept; otherwise "".
@@ -582,6 +583,7 @@ Few-shot examples (operator Korean -> exact JSON to return; copy this format, ma
 2) "배에 불이 났는지 물어봐" -> {"messages":[{"marker":"QUESTION","alt_markers":[],"en":"Is there fire on board?","ko":"선내에 화재가 있습니까?","reply":"Yes. / No.","why":"상태를 묻는 질문이므로 QUESTION입니다."}],"alternatives":[],"broadcast":"none","note":""}
 3) "침몰선에 접근 중이라고 경고해" -> {"messages":[{"marker":"WARNING","alt_markers":[],"en":"You are approaching submerged wreck.","ko":"귀선이 침몰선에 접근 중입니다.","reply":"Altering course.","why":"즉시 위험을 알리는 문구이므로 WARNING입니다."}],"alternatives":[],"broadcast":"none","note":""}
 4) "감속하고 우현으로 변침하라고 해" -> {"messages":[{"marker":"INSTRUCTION","alt_markers":["ADVICE"],"en":"Reduce speed.","ko":"감속하시오.","reply":"Reducing speed.","why":"행동을 직접 지시하므로 INSTRUCTION입니다."},{"marker":"INSTRUCTION","alt_markers":["ADVICE"],"en":"Alter course to starboard.","ko":"우현으로 변침하시오.","reply":"Altering to starboard.","why":"두 가지 동작을 순서대로 보낼 두 번째 문장이며, 지시이므로 INSTRUCTION입니다."}],"alternatives":[],"broadcast":"none","note":""}
+5) "<<<인근에 ais가 작동하지 않은 배가 있으니 피하라>>>" -> {"messages":[{"marker":"INFORMATION","alt_markers":[],"en":"Vessel without AIS is nearby.","ko":"AIS 미작동 선박이 인근에 있습니다.","reply":"Received.","why":"AIS 미작동 선박 존재라는 관측 사실을 알리므로 INFORMATION입니다."},{"marker":"WARNING","alt_markers":["ADVICE"],"en":"Keep clear of that vessel.","ko":"그 선박에서 멀리 떨어지십시오.","reply":"Keeping clear.","why":"위험 선박을 피하도록 주의를 환기하므로 WARNING입니다."}],"alternatives":[],"broadcast":"none","note":""}
 Answer with a single JSON object and nothing else, in this shape: {"messages":[{"marker":"","alt_markers":[],"en":"","ko":"","reply":"","why":""}],"alternatives":[],"broadcast":"none","note":""}`;
 }
 function usrPrompt(text,bad){
@@ -639,8 +641,8 @@ function fallback(text,why){
 }
 /* ---------- Gemini settings (stored in this browser only) ---------- */
 const CFG={k:"vts-gemini-key",m:"vts-gemini-model"};
-const MODELS=[["gemini-3.5-flash-lite","gemini-3.5-flash-lite (기본, 빠르고 저렴 · 무료 500회/일)"],["gemini-3.8-flash","gemini-3.8-flash (더 정확, 무료 20회/일 · 비용 높음)"],["gemini-3.6-flash","gemini-3.6-flash (중간, 무료 20회/일)"]];
-const FALLBACK=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash"];
+const MODELS=[["gemini-3.6-flash","gemini-3.6-flash (기본, 균형 · 무료 20회/일)"],["gemini-3.8-flash","gemini-3.8-flash (더 정확, 무료 20회/일 · 비용 높음)"],["gemini-3.5-flash-lite","gemini-3.5-flash-lite (경량, 빠르고 저렴 · 무료 500회/일)"]];
+const FALLBACK={"gemini-3.8-flash":["gemini-3.6-flash","gemini-3.5-flash-lite"],"gemini-3.6-flash":["gemini-3.8-flash","gemini-3.5-flash-lite"],"gemini-3.5-flash-lite":["gemini-3.6-flash","gemini-3.8-flash"]};
 const MEM={};
 function cfgGet(k,d){try{const v=localStorage.getItem(k);if(v)return v}catch(e){}return MEM[k]||d}
 function cfgSet(k,v){if(v)MEM[k]=v;else delete MEM[k];try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true}catch(e){return false}}
@@ -684,8 +686,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const isBusy=e=>!!e&&(e.status===503||e.status===429);
 function modelChain(first,skip){
   const chain=[first];
-  FALLBACK.forEach(m=>{if(m!==first&&!chain.includes(m)&&!(skip&&skip.has(m)))chain.push(m)});
-  MODELS.forEach(([m])=>{if(!chain.includes(m)&&!(skip&&skip.has(m)))chain.push(m)});
+  const order=(FALLBACK[first]||MODELS.map(([m])=>m)).concat(MODELS.map(([m])=>m));
+  order.forEach(m=>{if(!chain.includes(m)&&!(skip&&skip.has(m)))chain.push(m)});
   return chain;
 }
 async function callChain(key,first,system,user,onStatus,skip){
