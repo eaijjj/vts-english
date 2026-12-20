@@ -90,16 +90,33 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 48px}
 #cfg .row{display:flex;gap:8px}
 #cfg input,#cfg select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px;font-family:var(--f-en)}
 #cfg[hidden]{display:none}
+#cfg .sec{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}
+#cfg .sec h3{font-size:14px;margin:12px 0 0}
+#cfg a{color:var(--accent);font-weight:700}
 </style>
 <div class="panel" id="cfg" hidden>
-  <h2>설정: Gemini 연결</h2>
-  <p>문장 변환은 입력한 문장을 Google Gemini API로 보내 결과를 받습니다. 키는 Google AI Studio에서 발급합니다.</p>
-  <label for="cfg-key">Gemini API 키</label>
-  <div class="row"><input type="password" id="cfg-key" autocomplete="off" spellcheck="false" placeholder="AIza…"><button class="btn" id="cfg-show" type="button">보기</button></div>
-  <label for="cfg-model">모델</label>
-  <div class="row"><select id="cfg-model"></select></div>
-  <div class="cv-row"><button class="btn pri" id="cfg-save" type="button">저장</button><button class="btn" id="cfg-clear" type="button">키 지우기</button></div>
-  <p style="margin-top:10px">키는 이 브라우저(localStorage)에만 저장되고 Google로 직접 전송됩니다. 다른 사람이 쓰는 PC에서는 입력하지 말고, 쓴 뒤에는 "키 지우기"를 누르세요. 입력한 문장도 Google 서버로 전송되며, 키가 없거나 오프라인이거나 오류가 나면 문구집에서 비슷한 문구를 찾아 보여 줍니다.</p>
+  <h2>설정: AI 연결 (Gemini / Groq)</h2>
+  <p>문장 변환은 입력한 문장을 선택한 AI 제공자의 API로 보내 결과를 받습니다. 키는 이 브라우저에만 저장됩니다.</p>
+  <label for="cfg-provider">AI 제공자</label>
+  <div class="row"><select id="cfg-provider"><option value="gemini">Gemini</option><option value="groq">Groq (무료·초고속)</option></select></div>
+  <div class="sec">
+    <h3>Gemini</h3>
+    <label for="cfg-key">Gemini API 키</label>
+    <div class="row"><input type="password" id="cfg-key" autocomplete="off" spellcheck="false" placeholder="AIza…"><button class="btn" id="cfg-show" type="button">보기</button></div>
+    <label for="cfg-model">Gemini 모델</label>
+    <div class="row"><select id="cfg-model"></select></div>
+    <div class="cv-row"><button class="btn pri" id="cfg-save" type="button">Gemini 저장</button><button class="btn" id="cfg-clear" type="button">Gemini 키 지우기</button></div>
+  </div>
+  <div class="sec">
+    <h3>Groq (무료·초고속)</h3>
+    <label for="cfg-groq-key">Groq API 키</label>
+    <div class="row"><input type="password" id="cfg-groq-key" autocomplete="off" spellcheck="false" placeholder="gsk_…"><button class="btn" id="cfg-groq-show" type="button">보기</button></div>
+    <label for="cfg-groq-model">Groq 모델</label>
+    <div class="row"><select id="cfg-groq-model"></select></div>
+    <div class="cv-row"><button class="btn pri" id="cfg-groq-save" type="button">Groq 저장</button><button class="btn" id="cfg-groq-clear" type="button">Groq 키 지우기</button></div>
+    <p style="margin-top:8px">무료 키 발급: <a href="https://console.groq.com/keys" target="_blank" rel="noopener">https://console.groq.com/keys</a></p>
+  </div>
+  <p style="margin-top:10px">키는 이 브라우저(localStorage)에만 저장되고 선택한 제공자에게 직접 전송됩니다. 다른 사람이 쓰는 PC에서는 입력하지 말고, 쓴 뒤에는 "키 지우기"를 누르세요. 입력한 문장도 선택한 제공자 서버로 전송되며, 키가 없거나 오프라인이거나 오류가 나면 문구집에서 비슷한 문구를 찾아 보여 줍니다.</p>
 </div>
 <div class="fmt" id="fmt">
   <label class="sw"><input type="checkbox" id="fmt-on"> 호출과 종료까지 붙여서 읽기</label>
@@ -119,7 +136,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 48px}
 <section id="p-cv" role="tabpanel" aria-labelledby="t-cv">
   <div class="panel">
     <h2>하고 싶은 말을 교신문으로</h2>
-    <p>한국어로 편하게 쓰세요. Gemini가 IALA G1132와 SMCP 방식으로 상황에 맞는 마커를 고르고, 문구는 7단어 이하로 바꿉니다. 내용이 여러 가지면 보낼 순서대로 나눕니다.</p>
+    <p>한국어로 편하게 쓰세요. 선택한 AI(Gemini 또는 Groq)가 IALA G1132와 SMCP 방식으로 상황에 맞는 마커를 고르고, 문구는 7단어 이하로 바꿉니다. 내용이 여러 가지면 보낼 순서대로 나눕니다.</p>
     <textarea id="cv-in" rows="3" placeholder="예: 앞에 고장 난 배가 있으니 속도를 줄이고 우현으로 피하라고 해 줘"></textarea>
     <div class="cv-row">
       <button class="btn pri" id="cv-go">교신문으로 바꾸기</button>
@@ -639,35 +656,78 @@ function fallback(text,why){
   if(!R.msgs.length){$("#cv-out").innerHTML=`<div class="cwarn">${esc(why)} 문구집에서도 가까운 문구를 찾지 못했습니다. 문구집 탭에서 찾아보세요.</div>`;return}
   showCv(R,why+" 대신 문구집에서 가장 가까운 문구를 찾았습니다. 문장 그대로 변환한 결과가 아닙니다.");
 }
-/* ---------- Gemini settings (stored in this browser only) ---------- */
-const CFG={k:"vts-gemini-key",m:"vts-gemini-model"};
+/* ---------- AI provider settings (Gemini / Groq, stored in this browser only) ---------- */
+const CFG={k:"vts-gemini-key",m:"vts-gemini-model"}; // existing Gemini keys are kept unchanged
+const GROQ={k:"vts-groq-key",m:"vts-groq-model"};
+const PROV="vts-ai-provider";
 const MODELS=[["gemini-3.6-flash","gemini-3.6-flash (기본, 균형 · 무료 20회/일)"],["gemini-3.8-flash","gemini-3.8-flash (더 정확, 무료 20회/일 · 비용 높음)"],["gemini-3.5-flash-lite","gemini-3.5-flash-lite (경량, 빠르고 저렴 · 무료 500회/일)"]];
 const FALLBACK={"gemini-3.8-flash":["gemini-3.6-flash","gemini-3.5-flash-lite"],"gemini-3.6-flash":["gemini-3.8-flash","gemini-3.5-flash-lite"],"gemini-3.5-flash-lite":["gemini-3.6-flash","gemini-3.8-flash"]};
+const GROQ_MODELS=[["openai/gpt-oss-120b","openai/gpt-oss-120b (기본 · 무료·초고속)"],["qwen/qwen3.8-27b","qwen/qwen3.8-27b (보조)"]];
+const GROQ_FALLBACK={"openai/gpt-oss-120b":["qwen/qwen3.8-27b"],"qwen/qwen3.8-27b":["openai/gpt-oss-120b"]};
 const MEM={};
 function cfgGet(k,d){try{const v=localStorage.getItem(k);if(v)return v}catch(e){}return MEM[k]||d}
 function cfgSet(k,v){if(v)MEM[k]=v;else delete MEM[k];try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true}catch(e){return false}}
+function provId(){
+  const p=cfgGet(PROV,"");
+  if(p==="groq"||p==="gemini")return p;
+  return cfgGet(GROQ.k,"")&&!cfgGet(CFG.k,"")?"groq":"gemini";
+}
+function provCfg(id){
+  return id==="groq"
+    ? {id:"groq",name:"Groq",keyK:GROQ.k,modelK:GROQ.m,models:GROQ_MODELS,fallback:GROQ_FALLBACK,call:callGroq,retry:false}
+    : {id:"gemini",name:"Gemini",keyK:CFG.k,modelK:CFG.m,models:MODELS,fallback:FALLBACK,call:callGemini,retry:true};
+}
+function provModel(P){const m=cfgGet(P.modelK,P.models[0][0]);return P.models.some(x=>x[0]===m)?m:P.models[0][0]}
 function keyState(){
-  const k=cfgGet(CFG.k,"");
-  $("#cv-key").textContent=k?`Gemini 키 저장됨 · 모델 ${cfgGet(CFG.m,MODELS[0][0])}`:"Gemini 키가 없습니다. 오른쪽 위 ⚙️에서 입력하면 변환됩니다. 지금은 문구집에서 비슷한 문구를 찾아 보여 줍니다.";
+  const P=provCfg(provId()),k=cfgGet(P.keyK,""),m=provModel(P);
+  $("#cv-key").textContent=k?`${P.name} 키 저장됨 · 모델 ${m}`:`${P.name} 키가 없습니다. 오른쪽 위 ⚙️에서 입력하면 변환됩니다. 지금은 문구집에서 비슷한 문구를 찾아 보여 줍니다.`;
 }
 function cfgInit(){
-  $("#cfg-model").innerHTML=MODELS.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
-  $("#cfg-key").value=cfgGet(CFG.k,"");
-  const m=cfgGet(CFG.m,MODELS[0][0]);$("#cfg-model").value=MODELS.some(x=>x[0]===m)?m:MODELS[0][0];
-  $("#gear").addEventListener("click",()=>{const c=$("#cfg");c.hidden=!c.hidden;$("#gear").setAttribute("aria-expanded",!c.hidden);if(!c.hidden)$("#cfg-key").focus()});
+  $("#cfg-model").innerHTML=MODELS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+  $("#cfg-groq-model").innerHTML=GROQ_MODELS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+  $("#cfg-key").value=cfgGet(CFG.k,"");$("#cfg-model").value=provModel(provCfg("gemini"));
+  $("#cfg-groq-key").value=cfgGet(GROQ.k,"");$("#cfg-groq-model").value=provModel(provCfg("groq"));
+  $("#cfg-provider").value=provId();
+  $("#gear").addEventListener("click",()=>{const c=$("#cfg");c.hidden=!c.hidden;$("#gear").setAttribute("aria-expanded",!c.hidden);if(!c.hidden)(provId()==="groq"?$("#cfg-groq-key"):$("#cfg-key")).focus()});
   $("#cfg-show").addEventListener("click",()=>{const i=$("#cfg-key");i.type=i.type==="password"?"text":"password";$("#cfg-show").textContent=i.type==="password"?"보기":"숨기기"});
-  $("#cfg-save").addEventListener("click",()=>{
-    const ok1=cfgSet(CFG.k,$("#cfg-key").value.trim()),ok2=cfgSet(CFG.m,$("#cfg-model").value);keyState();
-    toast(ok1&&ok2?"저장했습니다":"이 브라우저는 저장을 막아 이번 실행에만 씁니다");
-  });
-  $("#cfg-clear").addEventListener("click",()=>{cfgSet(CFG.k,"");$("#cfg-key").value="";keyState();toast("키를 지웠습니다")});
+  $("#cfg-groq-show").addEventListener("click",()=>{const i=$("#cfg-groq-key");i.type=i.type==="password"?"text":"password";$("#cfg-groq-show").textContent=i.type==="password"?"보기":"숨기기"});
+  $("#cfg-provider").addEventListener("change",()=>{const id=$("#cfg-provider").value==="groq"?"groq":"gemini";cfgSet(PROV,id);keyState();toast((id==="groq"?"Groq":"Gemini")+" 제공자로 전환했습니다")});
+  const idOf=name=>name==="Groq"?"groq":"gemini";
+  const save=(K,keyEl,modelEl,name)=>{
+    const key=$(keyEl).value.trim(),ok1=cfgSet(K.k,key),ok2=cfgSet(K.m,$(modelEl).value);
+    if(key){cfgSet(PROV,idOf(name));$("#cfg-provider").value=provId()}
+    keyState();
+    toast(ok1&&ok2?(key?(idOf(name)==="groq"?"Groq 키를 저장하고 Groq로 전환했습니다":"Gemini 키를 저장했습니다"):"저장했습니다"):"이 브라우저는 저장을 막아 이번 실행에만 씁니다");
+  };
+  $("#cfg-save").addEventListener("click",()=>save(CFG,"#cfg-key","#cfg-model","Gemini"));
+  $("#cfg-groq-save").addEventListener("click",()=>save(GROQ,"#cfg-groq-key","#cfg-groq-model","Groq"));
+  $("#cfg-clear").addEventListener("click",()=>{cfgSet(CFG.k,"");$("#cfg-key").value="";keyState();toast("Gemini 키를 지웠습니다")});
+  $("#cfg-groq-clear").addEventListener("click",()=>{cfgSet(GROQ.k,"");$("#cfg-groq-key").value="";keyState();toast("Groq 키를 지웠습니다")});
   keyState();
 }
 
-/* ---------- Gemini REST call ---------- */
-const GEMINI_TIMEOUT_MS=12000;
+/* ---------- REST calls (Gemini / Groq) ---------- */
+const AI_TIMEOUT_MS=12000;
+function extractJson(raw){
+  const t=String(raw==null?"":raw).trim();
+  const obj=s=>{try{const v=JSON.parse(s);return v&&typeof v==="object"&&!Array.isArray(v)?v:null}catch(e){return null}};
+  let v=obj(t);if(v)return v;
+  const fence=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence){v=obj(fence[1].trim());if(v)return v}
+  const start=t.indexOf("{");
+  if(start>=0){
+    let depth=0,inStr=false,escp=false;
+    for(let i=start;i<t.length;i++){
+      const c=t[i];
+      if(inStr){if(escp)escp=false;else if(c==="\\")escp=true;else if(c==='"')inStr=false;continue}
+      if(c==='"'){inStr=true;continue}
+      if(c==="{")depth++;
+      else if(c==="}"){depth--;if(depth===0){v=obj(t.slice(start,i+1));if(v)return v;break}}
+    }
+  }
+  throw new SyntaxError("JSON object not found");
+}
 async function callGemini(key,model,system,user){
-  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),GEMINI_TIMEOUT_MS);
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),AI_TIMEOUT_MS);
   try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
       method:"POST",
@@ -678,37 +738,54 @@ async function callGemini(key,model,system,user){
     const j=await r.json();
     const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("").trim();
     if(!t){const e=new Error("empty");e.status=-1;throw e}
-    return JSON.parse(t.replace(/^```(?:json)?\s*|\s*```$/g,""));
+    return extractJson(t);
   }finally{clearTimeout(to)}
 }
-/* 429: wait 1s and retry the same model once, then fall back to other stable models.
-   503: wait 0.5s and retry the same model once, then fall back.
-   AbortError (timeout): never retry the same model; fall back to the next model immediately. */
+const GROQ_URL="https://api.groq.com/openai/v1/chat/completions";
+async function callGroq(key,model,system,user){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),AI_TIMEOUT_MS);
+  try{
+    const r=await fetch(GROQ_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({model,messages:[{role:"system",content:system},{role:"user",content:user}],temperature:0.15,response_format:{type:"json_object"}}),
+      signal:ctl.signal});
+    if(!r.ok){let msg="";try{const j=await r.json();msg=(j.error&&j.error.message)||""}catch(e){}const e=new Error(msg||("HTTP "+r.status));e.status=r.status;throw e}
+    const j=await r.json();
+    const t=String((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"").trim();
+    if(!t){const e=new Error("empty");e.status=-1;throw e}
+    return extractJson(t);
+  }finally{clearTimeout(to)}
+}
+/* Gemini: 429 waits 1s and retries the same model once, 503 waits 0.5s and retries once, then falls back.
+   AbortError (timeout): never retry the same model; fall back to the next model immediately.
+   Groq: 429/503/AbortError fall back to the other model right away (no same-model retry). */
 const RETRY_MS=1000;
 const RETRY_503_MS=500;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const isTimeout=e=>!!e&&e.name==="AbortError";
 const isBusy=e=>!!e&&(e.status===503||e.status===429);
 const canFallback=e=>isBusy(e)||isTimeout(e);
-function modelChain(first,skip){
+function modelChain(P,first,skip){
   const chain=[first];
-  const order=(FALLBACK[first]||MODELS.map(([m])=>m)).concat(MODELS.map(([m])=>m));
+  const order=(P.fallback[first]||P.models.map(([m])=>m)).concat(P.models.map(([m])=>m));
   order.forEach(m=>{if(!chain.includes(m)&&!(skip&&skip.has(m)))chain.push(m)});
   return chain;
 }
-async function callChain(key,first,system,user,onStatus,skip){
-  const chain=modelChain(first,skip);let lastErr=null;
+async function callChain(P,key,first,system,user,onStatus,skip){
+  const chain=modelChain(P,first,skip);let lastErr=null;
   for(let i=0;i<chain.length;i++){
     const m=chain[i];
     try{
-      try{return {json:await callGemini(key,m,system,user),model:m}}
+      if(!P.retry)return {json:await P.call(key,m,system,user),model:m};
+      try{return {json:await P.call(key,m,system,user),model:m}}
       catch(e){
         if(!isBusy(e))throw e;
         lastErr=e;
         const wait=e.status===503?RETRY_503_MS:RETRY_MS;
         if(onStatus)onStatus({phase:"retry",model:m,status:e.status,wait});
         await sleep(wait);
-        return {json:await callGemini(key,m,system,user),model:m};
+        return {json:await P.call(key,m,system,user),model:m};
       }
     }catch(e){
       lastErr=e;
@@ -718,9 +795,12 @@ async function callChain(key,first,system,user,onStatus,skip){
   }
   throw lastErr||new Error("no model");
 }
+async function enforceRules(P,key,model,text,bad,onStatus,skip){
+  try{return await callChain(P,key,model,sysPrompt(),usrPrompt(text,bad),onStatus,skip)}catch(e){return null}
+}
 function whyFail(e){
   const s=e&&e.status,m=(e&&e.message)||"";
-  if(e&&e.name==="AbortError")return `응답이 ${GEMINI_TIMEOUT_MS/1000}초 안에 오지 않아 중단했습니다.`;
+  if(e&&e.name==="AbortError")return `응답이 ${AI_TIMEOUT_MS/1000}초 안에 오지 않아 중단했습니다.`;
   if(s===429)return `사용 한도를 넘었습니다(429). ${m}`;
   if(s===404)return `모델 이름을 찾을 수 없습니다(404). ${m}`;
   if(s===400||s===401||s===403)return `요청이 거부되었습니다(${s}). ${m}`;
@@ -732,22 +812,23 @@ function whyFail(e){
 async function convert(){
   const text=$("#cv-in").value.trim(),st=$("#cv-st"),go=$("#cv-go");
   if(!text){st.textContent="바꿀 문장을 먼저 입력하세요.";return}
-  const key=cfgGet(CFG.k,""),model=cfgGet(CFG.m,MODELS[0][0]);
-  if(!key){st.textContent="";fallback(text,"Gemini API 키가 없습니다. ⚙️ 설정에서 입력하세요.");return}
+  const P=provCfg(provId()),key=cfgGet(P.keyK,""),model=provModel(P);
+  if(!key){st.textContent="";fallback(text,`${P.name} API 키가 없습니다. ⚙️ 설정에서 입력하세요.`);return}
   if(navigator.onLine===false){st.textContent="";fallback(text,"오프라인입니다.");return}
   go.disabled=true;st.textContent="교신문으로 바꾸는 중…";$("#cv-out").innerHTML="";
   const dead=new Set();
   const onStatus=info=>{
     if(info.phase==="retry")st.textContent=`일시 오류(${info.status}) · ${info.wait/1000}초 뒤 ${info.model}로 다시 시도하는 중…`;
-    else{dead.add(info.from);st.textContent=`${info.from} ${info.timedOut?`${GEMINI_TIMEOUT_MS/1000}초 응답 없음`:`응답 불가(${info.status})`} · ${info.to} 모델로 전환하는 중…`}
+    else{dead.add(info.from);st.textContent=`${info.from} ${info.timedOut?`${AI_TIMEOUT_MS/1000}초 응답 없음`:`응답 불가(${info.status})`} · ${info.to} 모델로 전환하는 중…`}
   };
   try{
-    let res=await callChain(key,model,sysPrompt(),usrPrompt(text),onStatus,dead);
+    let res=await callChain(P,key,model,sysPrompt(),usrPrompt(text),onStatus,dead);
     let R=norm(res.json),used=res.model;
     const bad=problems(R).map(o=>`${o.x.ms[0]}. ${o.x.en} -> ${o.i.join(" ")}`);
     if(bad.length){
       st.textContent="규칙에 맞게 다시 고치는 중…";
-      try{const res2=await callChain(key,used,sysPrompt(),usrPrompt(text,bad),onStatus,dead);const R2=norm(res2.json);if(R2.msgs.length){R=R2;used=res2.model}}catch(e){}
+      const res2=await enforceRules(P,key,used,text,bad,onStatus,dead);
+      if(res2){const R2=norm(res2.json);if(R2.msgs.length){R=R2;used=res2.model}}
     }
     if(!R.msgs.length)throw new SyntaxError("empty");
     const fell=used!==model;
