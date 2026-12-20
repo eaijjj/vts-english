@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VTS 교신 문구집</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one-handed console. Sticky tabs on top, big-type phrase cards below, marker color on a left stripe. */
+:root{--bg:#f3f5f7;--surface:#fff;--ink:#0f1a24;--muted:#566878;--line:#d3dce3;--accent:#0b5fa5;--on-accent:#fff;--warn:#b3261e;--inst:#9a5b00;--adv:#0a7a6b;--info:#4b5d6e;--ques:#5b3fb0;--req:#1f6f3a;--ans:#0b6a8a;--ok:#1f6f3a;--bad:#b3261e;--f-en:"IBM Plex Sans","Noto Sans KR",system-ui,sans-serif;--f-ko:"Noto Sans KR","IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b131a;--surface:#131e28;--ink:#e8eef3;--muted:#92a6b6;--line:#26353f;--accent:#5db0f0;--on-accent:#06223a;--warn:#ff8a80;--inst:#ffb454;--adv:#4fd1bd;--info:#a9bccb;--ques:#b9a6ff;--req:#7fd69a;--ans:#6ccbe8;--ok:#7fd69a;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b131a;--surface:#131e28;--ink:#e8eef3;--muted:#92a6b6;--line:#26353f;--accent:#5db0f0;--on-accent:#06223a;--warn:#ff8a80;--inst:#ffb454;--adv:#4fd1bd;--info:#a9bccb;--ques:#b9a6ff;--req:#7fd69a;--ans:#6ccbe8;--ok:#7fd69a;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-ko);-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}h1,h2,h3{text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+.wrap{max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.brand h1{font:700 19px/1.2 var(--f-ko)}
+.brand small{color:var(--muted);font-size:12px;margin-right:auto;margin-left:4px}
+.gear{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:44px;height:40px;font-size:20px;line-height:1;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;padding:9px 2px;border-radius:8px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1>VTS 교신 문구집</h1><small>IALA G1132 · 문구 7단어 이하</small><button class="gear" id="gear" aria-label="설정" aria-expanded="false" aria-controls="cfg">⚙️</button></div>
+  <div class="tabs" role="tablist" aria-label="화면 선택">
+    <button role="tab" id="t-cv" aria-selected="true" aria-controls="p-cv">문장 변환</button>
+    <button role="tab" id="t-ph" aria-selected="false" aria-controls="p-ph">문구집</button>
+    <button role="tab" id="t-ck" aria-selected="false" aria-controls="p-ck">점검</button>
+    <button role="tab" id="t-rl" aria-selected="false" aria-controls="p-rl">규칙</button>
+  </div>
+</div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:14px 16px 48px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h2{font-size:17px;margin-bottom:6px}
+.panel p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.fmt{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.fmt label.sw{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;min-height:32px}
+.fmt .row{display:flex;gap:8px;flex-wrap:wrap}
+.fmt .row input{flex:1 1 150px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;font-family:var(--f-en)}
+.fmt small{color:var(--muted);font-size:12px}
+.search{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:44px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;min-height:38px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count-note{color:var(--muted);font-size:13px;margin:6px 0 10px}
+.list{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--mk,var(--info));border-radius:12px;padding:12px 14px}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.card-top .r{display:flex;align-items:center;gap:8px}
+.mk{font:700 12px/1 var(--f-mono);letter-spacing:.06em;color:var(--mk)}
+.mk span{font-family:var(--f-ko);letter-spacing:0;font-weight:500;color:var(--muted);margin-left:6px}
+.wc{font:500 12px/1 var(--f-mono);padding:5px 8px;border-radius:999px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}
+.wc.over{border-color:var(--bad);color:var(--bad);font-weight:700}
+.step{font:700 12px var(--f-mono);color:var(--muted)}
+.alts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px;font-size:12px;color:var(--muted)}
+.mkb{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font:700 11px var(--f-mono);cursor:pointer;min-height:30px}
+.mkb[aria-pressed="true"]{background:var(--mk);border-color:var(--mk);color:var(--bg)}
+.why{font-size:13px;color:var(--muted);margin:0 0 6px}
+.en{font:600 24px/1.4 var(--f-en);overflow-wrap:anywhere}
+.slot{font:600 20px var(--f-en);width:6.5em;max-width:100%;border:0;border-bottom:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:4px 4px 0 0;padding:0 4px;margin:0 2px}
+.ko{color:var(--muted);margin-top:2px}
+.pv{font:500 13px/1.5 var(--f-mono);color:var(--ink);margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
+.pv i{font-style:normal;font-family:var(--f-ko);color:var(--muted);margin-right:6px}
+.rep{margin-top:8px;font-size:14px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rep b{font:500 12px var(--f-mono);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.src{font-size:12px;color:var(--muted);margin-left:auto}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 12px;font-size:14px;font-weight:500;cursor:pointer;min-height:40px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn[aria-pressed="true"]{border-color:var(--inst);color:var(--inst);font-weight:700}
+.btn[disabled]{opacity:.55;cursor:default}
+.empty{padding:28px 8px;text-align:center;color:var(--muted)}
+</style>
+<main>
+<style>
+#cfg{margin-bottom:12px}
+#cfg label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+#cfg .row{display:flex;gap:8px}
+#cfg input,#cfg select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px;font-family:var(--f-en)}
+#cfg[hidden]{display:none}
+</style>
+<div class="panel" id="cfg" hidden>
+  <h2>설정: Gemini 연결</h2>
+  <p>문장 변환은 입력한 문장을 Google Gemini API로 보내 결과를 받습니다. 키는 Google AI Studio에서 발급합니다.</p>
+  <label for="cfg-key">Gemini API 키</label>
+  <div class="row"><input type="password" id="cfg-key" autocomplete="off" spellcheck="false" placeholder="AIza…"><button class="btn" id="cfg-show" type="button">보기</button></div>
+  <label for="cfg-model">모델</label>
+  <div class="row"><select id="cfg-model"></select></div>
+  <div class="cv-row"><button class="btn pri" id="cfg-save" type="button">저장</button><button class="btn" id="cfg-clear" type="button">키 지우기</button></div>
+  <p style="margin-top:10px">키는 이 브라우저(localStorage)에만 저장되고 Google로 직접 전송됩니다. 다른 사람이 쓰는 PC에서는 입력하지 말고, 쓴 뒤에는 "키 지우기"를 누르세요. 입력한 문장도 Google 서버로 전송되며, 키가 없거나 오프라인이거나 오류가 나면 문구집에서 비슷한 문구를 찾아 보여 줍니다.</p>
+</div>
+<div class="fmt" id="fmt">
+  <label class="sw"><input type="checkbox" id="fmt-on"> 호출과 종료까지 붙여서 읽기</label>
+  <div class="row"><input type="text" id="fmt-v" placeholder="상대 선박명" autocomplete="off"><input type="text" id="fmt-n" placeholder="관제소 이름 (예: Incheon)" autocomplete="off"></div>
+  <small>각 카드 아래 "읽는 문장"은 마커가 붙은 문장입니다. 이 스위치를 켜면 "선박명, this is ○○ VTS. 마커. 문구. Over/Out."으로 바뀝니다. 복사·듣기·크게 보기에 그대로 쓰입니다.</small>
+</div>
+
+<style>
+#cv-in{width:100%;min-height:104px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:500 18px/1.5 var(--f-ko)}
+.cv-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.cv-h{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 8px;letter-spacing:.02em}
+.cwarn{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--inst);background:color-mix(in srgb,var(--inst) 10%,transparent);border-radius:6px;font-size:14px}
+.cwarn ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.frame{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font:500 14px/1.7 var(--f-mono);background:var(--surface);margin:8px 0}
+.frame .dim{color:var(--muted);font-family:var(--f-ko)}
+</style>
+<section id="p-cv" role="tabpanel" aria-labelledby="t-cv">
+  <div class="panel">
+    <h2>하고 싶은 말을 교신문으로</h2>
+    <p>한국어로 편하게 쓰세요. Gemini가 IALA G1132와 SMCP 방식으로 상황에 맞는 마커를 고르고, 문구는 7단어 이하로 바꿉니다. 내용이 여러 가지면 보낼 순서대로 나눕니다.</p>
+    <textarea id="cv-in" rows="3" placeholder="예: 앞에 고장 난 배가 있으니 속도를 줄이고 우현으로 피하라고 해 줘"></textarea>
+    <div class="cv-row">
+      <button class="btn pri" id="cv-go">교신문으로 바꾸기</button>
+      <button class="btn" data-cx="전방에 조종불능선이 있으니 감속하고 우현으로 피하라고 전달">예시 1</button>
+      <button class="btn" data-cx="배에 불이 났는지, 다친 사람이 있는지 물어봐">예시 2</button>
+      <button class="btn" data-cx="인천항 모든 선박에게 안개로 시정이 500미터라고 방송">예시 3</button>
+    </div>
+    <div class="count-note" id="cv-st" aria-live="polite"></div>
+    <div class="count-note" id="cv-key"></div>
+  </div>
+  <div id="cv-out" style="margin-top:12px"></div>
+</section>
+
+<section id="p-ph" role="tabpanel" aria-labelledby="t-ph" hidden>
+  <input id="q" class="search" type="search" placeholder="검색: 한글 또는 영어 (예: 닻, engine, fire)" autocomplete="off">
+  <div class="chips" id="chips" role="group" aria-label="상황 분류"></div>
+  <div class="count-note" id="cnt"></div>
+  <div class="list" id="list"></div>
+</section>
+
+<style>
+#chk{width:100%;min-height:92px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:500 20px/1.4 var(--f-en)}
+.toks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;min-height:34px}
+.tok{font:500 15px var(--f-en);border:1px solid var(--line);border-radius:8px;padding:3px 8px 3px 6px;display:flex;gap:6px;align-items:center}
+.tok i{font:500 11px var(--f-mono);font-style:normal;color:var(--muted)}
+.tok.x{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.tok.m{font:700 13px var(--f-mono);border-color:var(--accent);color:var(--accent)}
+.verdict{font-weight:700;margin:4px 0 8px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+.issues{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.ex .lb{color:var(--muted);font-size:13px}
+.btn.sm{padding:5px 10px;min-height:34px;font:700 11px var(--f-mono)}
+</style>
+<section id="p-ck" role="tabpanel" aria-labelledby="t-ck" hidden>
+  <div class="panel">
+    <h2>내가 쓴 문장 점검</h2>
+    <p>영어 교신문을 입력하면 단어 수(마커 제외)를 세고, G1132와 G1195에서 감점되는 표현을 알려 줍니다. 번역 기능은 없습니다.</p>
+    <textarea id="chk" rows="3" spellcheck="false" placeholder="예: INSTRUCTION. Reduce speed immediately."></textarea>
+    <div class="toks" id="toks" aria-live="polite"></div>
+    <div class="verdict" id="verdict"></div>
+    <ul class="issues" id="issues"></ul>
+    <div class="ex"><span class="lb">마커 붙이기</span>
+      <button class="btn sm" data-addm="INSTRUCTION">INSTRUCTION</button><button class="btn sm" data-addm="ADVICE">ADVICE</button><button class="btn sm" data-addm="WARNING">WARNING</button><button class="btn sm" data-addm="INFORMATION">INFORMATION</button><button class="btn sm" data-addm="QUESTION">QUESTION</button><button class="btn sm" data-addm="ANSWER">ANSWER</button><button class="btn sm" data-addm="REQUEST">REQUEST</button>
+    </div>
+    <div class="ex"><span class="lb">예시 불러오기</span>
+      <button class="btn" data-ex="Could you please reduce your speed immediately?">긴 문장</button>
+      <button class="btn" data-ex="You may enter the fairway.">may 사용</button>
+      <button class="btn" data-ex="INSTRUCTION. Reduce speed.">통과</button>
+    </div>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px}
+td.m{font:700 13px var(--f-mono);white-space:nowrap}
+.tw{overflow-x:auto}
+.stack{display:grid;gap:12px}
+.rules{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.num{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.num div{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;background:var(--bg)}
+.num b{display:block;font:700 18px var(--f-mono)}.num span{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:0}
+.eg{font:500 13px/1.6 var(--f-mono);background:var(--bg);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin:6px 0 0}
+</style>
+<section id="p-rl" role="tabpanel" aria-labelledby="t-rl" hidden>
+  <div class="stack">
+    <div class="panel"><h2>한 번의 송신 구성</h2>
+      <p>G1132 표 1의 순서입니다.</p>
+      <ol class="rules">
+        <li>호출: 선박명(호출부호), this is ○○ VTS</li>
+        <li>마커 1개, 그다음 문구. 마커는 문구보다 먼저 말합니다.</li>
+        <li>답이 필요하면 Over, 답이 필요 없으면 Out으로 끝냅니다.</li>
+        <li>한 번에 마커 2개와 문구 2개까지만 담습니다. 문구 하나에는 주제 하나만 담습니다.</li>
+      </ol>
+      <div class="eg">Ship Alpha, this is Incheon VTS.<br>INSTRUCTION. Reduce speed. Over.</div></div>
+    <div class="panel"><h2>메시지 마커 8가지</h2>
+      <div class="tw"><table><thead><tr><th>마커</th><th>뜻</th><th>G1132 기준</th></tr></thead><tbody>
+        <tr><td class="m" style="color:var(--info)">INFORMATION</td><td>정보</td><td>관찰된 사실과 상황만 전달. 교통·기상·조석 정보</td></tr>
+        <tr><td class="m" style="color:var(--adv)">ADVICE</td><td>조언</td><td>영향을 주려는 권고. 따를지는 선박이 정하되 신중히 검토</td></tr>
+        <tr><td class="m" style="color:var(--warn)">WARNING</td><td>경고</td><td>위험을 알림. 선박은 즉시 위치·침로·속력을 확인</td></tr>
+        <tr><td class="m" style="color:var(--inst)">INSTRUCTION</td><td>지시</td><td>행동을 지시. 안전·환경 사유가 없으면 선박은 따라야 하므로 법적 권한이 있어야 함. 허가를 거부할 때도 INSTRUCTION</td></tr>
+        <tr><td class="m" style="color:var(--ques)">QUESTION</td><td>질문</td><td>묻는 문장</td></tr>
+        <tr><td class="m" style="color:var(--ans)">ANSWER</td><td>응답</td><td>앞선 질문에 대한 답. 답 안에 질문을 넣지 않음</td></tr>
+        <tr><td class="m" style="color:var(--req)">REQUEST</td><td>요청</td><td>선박에 대해 준비·제공을 요청. 항행이나 충돌예방규칙 변경에는 쓰지 않음</td></tr>
+        <tr><td class="m">INTENTION</td><td>의도</td><td>선박이 곧 취할 항행 행동을 알림. 선박 전용이며 VTS는 쓰지 않음</td></tr>
+      </tbody></table></div>
+      <p style="margin:10px 0 0">마커는 의무가 아니지만, 긴장·긴급 상황, 언어가 어려울 때, 불안전 상황에서는 강하게 권장됩니다. G1195 교육자료는 7가지(INTENTION 제외)를 관제 운영에서 상시 쓴다고 정리합니다. 상황에 따라 지시냐 권고냐가 갈리는 문구는 카드에서 마커를 바꿔 고를 수 있습니다.</p></div>
+    <div class="panel"><h2>모호한 말을 바꾸는 법</h2>
+      <p>may, might, should, could, can과 지역 용어는 쓰지 않습니다. G1132의 예시입니다.</p>
+      <div class="tw"><table><thead><tr><th>쓰지 않음</th><th>이렇게 말함</th></tr></thead><tbody>
+        <tr><td>You may enter the fairway.</td><td>ANSWER. You have permission to enter the fairway.</td></tr>
+        <tr><td>You should anchor in anchorage Z4.</td><td>ADVICE. Anchor in anchorage Z4.</td></tr>
+        <tr><td>You could be running into danger.</td><td>WARNING. You are running into danger.</td></tr>
+        <tr><td>Can you adjust your ETD by 20 minutes?</td><td>QUESTION. Are you able to adjust your ETD 20 minutes earlier?</td></tr>
+      </tbody></table></div></div>
+    <div class="panel"><h2>말하기 요령</h2>
+      <ol class="rules">
+        <li>속도는 분당 120단어 안팎으로, 비상·불안전 상황에서는 100단어 안팎으로 늦춥니다.</li>
+        <li>4단어 안팎으로 끊어 읽고 사이에 쉽니다. 크게 보기와 듣기가 이렇게 끊습니다.</li>
+        <li>핵심어는 주변 단어보다 조금 크고 길게 말합니다.</li>
+        <li>PTT를 누르고 잠깐 쉰 뒤 말합니다. 쉬지 않으면 첫 부분(선명·호출부호)이 잘립니다.</li>
+        <li>행동어(PROCEED 등)를 조건(시간·장소)보다 먼저 말합니다. 능동태를 씁니다.</li>
+        <li>불필요한 말(thank you, please)과 um, uh, hm을 빼고, 주어·동사·목적어를 가까이 둡니다.</li>
+        <li>Received, Stand by, No information, Correction, Repeat, Say again을 정확히 씁니다.</li>
+        <li>상대가 되읽게 하고(복창) 이해했는지 확인합니다.</li>
+      </ol></div>
+    <div class="panel"><h2>숫자, 단위, 시간</h2>
+      <p>숫자는 한 자리씩 읽습니다. 150은 wun fife zeero입니다.</p>
+      <div class="num">
+        <div><b>0</b><span>zeero</span></div><div><b>1</b><span>wun</span></div><div><b>2</b><span>too</span></div><div><b>3</b><span>tree</span></div><div><b>4</b><span>fower</span></div>
+        <div><b>5</b><span>fife</span></div><div><b>6</b><span>six</span></div><div><b>7</b><span>seven</span></div><div><b>8</b><span>ait</span></div><div><b>9</b><span>niner</span></div>
+      </div>
+      <ol class="rules" style="margin-top:12px">
+        <li>방위와 침로는 진북 기준 360도 표기입니다. 방송에서는 소수점 없이 말합니다.</li>
+        <li>거리는 해리(nautical miles)나 케이블(cables)이고 단위를 반드시 말합니다.</li>
+        <li>속력은 노트이고 대수속력입니다. 대지속력은 Speed over the Ground라고 밝힙니다.</li>
+        <li>시간은 현지시간 24시간제이며 hours를 붙이지 않습니다. G1195 자료는 현지시간인지 UTC인지 불명확한 것도 감점 사례로 듭니다.</li>
+        <li>지명은 해도와 항행 간행물에 있는 이름을 쓰고, 없으면 위도·경도를 씁니다.</li>
+      </ol></div>
+    <div class="panel"><h2>방송 틀</h2>
+      <p>안전 방송과 정기 정보 방송의 틀입니다. 문장 변환 탭에서 방송이라고 쓰면 이 틀이 붙습니다.</p>
+      <div class="eg">Securite. Securite. Securite.<br>All stations. All stations. All stations.<br>This is Incheon VTS. Incheon VTS. Incheon VTS.<br>WARNING. (7단어 이하 문구)<br>Out.</div>
+      <div class="eg">All ships. All ships. All ships.<br>This is Incheon VTS.<br>INFORMATION. (문구들)<br>All ships, this is Incheon VTS. Out.</div></div>
+    <div class="panel"><h2>자주 감점되는 12가지</h2>
+      <p>G1195 교육자료의 점검표를 줄였습니다.</p>
+      <ol class="rules">
+        <li>한 번의 송신에 마커나 문구를 3개 이상 담았다.</li>
+        <li>PTT 후 쉬지 않아 송신 첫 부분이 잘렸다.</li>
+        <li>방위를 진북 기준 360도로 말하지 않았거나 기준이 불명확했다.</li>
+        <li>선명이나 호출부호로 선박을 명확히 식별하지 않았다.</li>
+        <li>may, might, should, could, can을 썼다.</li>
+        <li>거리 단위(해리·케이블)나 속력 단위(노트)를 빠뜨렸다.</li>
+        <li>불필요한 말이 붙었다.</li>
+        <li>um, hm, uh 같은 채움말이 섞였다.</li>
+        <li>시간이 24시간 형식이 아니거나 현지시간·UTC가 불명확했다.</li>
+        <li>행동어가 조건보다 뒤에 왔다.</li>
+        <li>Received, Stand by, No information, Correction, Say again을 쓰지 않았다.</li>
+        <li>복창으로 상대의 이해를 확인하지 않았다.</li>
+      </ol></div>
+    <p class="note">이 앱은 교신을 돕는 보조 도구이며 공식 문구집과 소속 기관의 교신 절차를 대체하지 않습니다. 문구는 IALA G1132(Ed 2.2, 2022) 제C부 표준 구문과 IMO SMCP를 바탕으로 7단어 이하로 줄였습니다. 7단어 한도는 이 앱의 자체 기준이고, 마커는 단어 수에 넣지 않았습니다. G1132에 표준 구문이 없는 고장·사고 문구는 평이한 언어로 만든 것이므로 현장 투입 전에 해사영어 담당자의 검수를 받으십시오. 조난(MAYDAY) 교신은 SMCP와 ITU 조난 절차를 따릅니다.</p>
+    <p class="note">참고 자료: IALA G1132 VTS Voice Communications and Phraseology, Ed 2.2 (2022). IALA G1195 VTS English Communication Competency Testing, Ed 1.0 (2025년 12월)을 정리한 국문 내부 교육자료. 두 자료는 직접 읽고 반영했습니다. 마커 선택은 G1132의 정의를 기준으로 한 제안이며, 최종 판단은 관제사와 소속 기관의 몫입니다.</p>
+  </div>
+</section>
+</main>
+
+<style>
+.big{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));border-top:10px solid var(--mk,var(--accent));cursor:pointer;overflow-y:auto}
+.big[hidden]{display:none}
+.big .bm{font:700 14px var(--f-mono);letter-spacing:.08em;color:var(--mk)}
+.big .bt{font:700 clamp(32px,9vw,76px)/1.2 var(--f-en);overflow-wrap:anywhere}
+.big .bk{font-size:clamp(18px,4.5vw,28px);color:var(--muted)}
+.big .bh{font-size:13px;color:var(--muted)}
+.ch{display:inline-block;margin-right:.35em;padding-right:.35em;border-right:4px solid var(--line)}.ch:last-child{border-right:0;margin-right:0;padding-right:0}
+.ch.mkc{color:var(--mk)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;z-index:30}
+.toast[hidden]{display:none}
+</style>
+<div class="big" id="big" hidden role="dialog" aria-modal="true" aria-label="크게 보기"><div class="bm" id="bm"></div><div class="bt" id="bt"></div><div class="bk" id="bk"></div><div class="bh">4단어씩 끊어 읽고 사이에 쉽니다. 화면을 누르면 닫힙니다.</div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+/* ---------- data ---------- */
+const MK={
+ INSTRUCTION:["지시","--inst","권한에 따라 행동을 지시합니다. 안전·환경 사유가 없으면 선박은 따라야 합니다. 허가 거부도 INSTRUCTION입니다."],
+ ADVICE:["조언","--adv","권고입니다. 따를지는 선박이 정하되 신중히 검토해야 합니다."],
+ WARNING:["경고","--warn","위험을 알립니다. 선박은 즉시 위치·침로·속력을 확인합니다."],
+ INFORMATION:["정보","--info","관찰된 사실과 상황만 전달합니다."],
+ QUESTION:["질문","--ques","묻는 문장입니다."],
+ ANSWER:["응답","--ans","앞선 질문에 대한 답입니다. 답 안에 질문을 넣지 않습니다."],
+ REQUEST:["요청","--req","선박에 준비·제공을 요청합니다. 항행 변경에는 쓰지 않습니다."],
+ NONE:["절차어","--info","절차어는 마커 없이 말합니다."]
+};
+const SLOT={v:"선박명",ch:"채널",n:"숫자",place:"지점",dir:"방위",d:"내용",t:"시각"};
+const SRC={G:"G1132 표준 구문",E:"G1132 예문",S:"SMCP·평이한 언어",AI:"변환 결과"};
+const CATS=[["basic","기본·절차어"],["rpt","질문·보고"],["info","정보 제공"],["nav","항행 지시"],["anch","정박·선석·도선"],["unsafe","불안전 상황"],["fail","고장·사고"]];
+// [category, markers (first = default), english, korean, expected reply, source]
+const P=[
+["basic",["NONE"],"Say again.","다시 말하시오.","Repeats message.","G"],
+["basic",["NONE"],"Stand by.","기다리시오. 제가 호출하겠습니다.","Standing by.","G"],
+["basic",["NONE"],"Received.","수신했습니다.","","G"],
+["basic",["NONE"],"Correction, {d}.","정정합니다. {d}","Received.","G"],
+["basic",["NONE"],"Repeat, {d}.","반복합니다. {d}","Received.","G"],
+["basic",["NONE"],"Disregard last message.","직전 교신은 무시하시오.","Received.","G"],
+["basic",["REQUEST"],"Read back my last message.","내 마지막 교신을 그대로 되읽으시오.","Reads back message.","G"],
+["basic",["QUESTION"],"How do you read me?","내 신호가 어떻게 들립니까?","Read you loud and clear.","G"],
+["basic",["ANSWER","INFORMATION"],"Read you loud and clear.","아주 잘 들립니다.","","G"],
+["basic",["ANSWER","INFORMATION"],"I am not able to read you.","귀선 교신이 들리지 않습니다.","","G"],
+["basic",["REQUEST"],"Change to channel {ch}.","채널 {ch}로 바꾸시오.","Changing to channel …","G"],
+["basic",["REQUEST"],"Maintain watch on channel {ch}.","채널 {ch}를 계속 청취하시오.","Maintaining watch.","G"],
+["basic",["REQUEST"],"Call {d} on channel {ch}.","채널 {ch}로 {d}을(를) 호출하시오.","Calling on channel …","G"],
+["basic",["REQUEST"],"Call again in {n} minutes.","{n}분 뒤에 다시 호출하시오.","Will call again.","G"],
+["basic",["INSTRUCTION"],"Keep silence on this channel.","이 채널에서 교신을 멈추시오.","(Silence)","S"],
+["rpt",["QUESTION"],"What is your position?","현재 위치가 어디입니까?","My position is …","G"],
+["rpt",["QUESTION"],"What are your intentions?","향후 계획이 무엇입니까?","My intention is …","G"],
+["rpt",["QUESTION"],"What is your destination?","목적지가 어디입니까?","My destination is …","G"],
+["rpt",["QUESTION"],"What is your speed?","속력이 얼마입니까? (대수속력)","My speed is … knots.","G"],
+["rpt",["QUESTION"],"What is your minimum safe speed?","최저 안전속력이 얼마입니까?","… knots.","G"],
+["rpt",["QUESTION"],"What is your maximum draft?","최대 흘수가 얼마입니까?","… metres.","E"],
+["rpt",["QUESTION"],"Do you have any defects?","결함이 있습니까?","Yes, … / No.","E"],
+["rpt",["QUESTION"],"What is your call sign?","호출부호가 무엇입니까?","My call sign is …","G"],
+["rpt",["REQUEST"],"Report your position.","위치를 보고하시오.","My position is …","G"],
+["rpt",["REQUEST"],"Report at {place}.","{place}에서 보고하시오.","Will report.","G"],
+["rpt",["REQUEST"],"Report when passing {place}.","{place}를 통과할 때 보고하시오.","Will report.","G"],
+["rpt",["REQUEST"],"Report when leaving {place}.","{place}를 떠날 때 보고하시오.","Will report.","G"],
+["rpt",["REQUEST"],"Report ETA at {place}.","{place} 도착 예정시각을 보고하시오.","ETA …","G"],
+["rpt",["REQUEST"],"Keep your engines ready.","기관을 준비 상태로 유지하시오.","Engines ready.","G"],
+["rpt",["REQUEST"],"Report when engines ready.","기관이 준비되면 보고하시오.","Will report.","G"],
+["info",["INFORMATION"],"Ship {v} ahead, distance {n} miles.","{v}선이 전방 {n}마일에 있습니다.","Received.","G"],
+["info",["INFORMATION"],"Ship {v} is overtaking you.","{v}선이 귀선을 추월 중입니다.","Received.","E"],
+["info",["INFORMATION"],"Ship {v} is altering course.","{v}선이 변침 중입니다.","Received.","G"],
+["info",["INFORMATION"],"Ship {v} is crossing ahead.","{v}선이 전방을 횡단 중입니다.","Received.","G"],
+["info",["INFORMATION"],"Ship {v} is anchoring at {place}.","{v}선이 {place}에 투묘 중입니다.","Received.","G"],
+["info",["INFORMATION"],"Fishing boats in {place}.","{place}에 어선이 있습니다.","Received.","G"],
+["info",["INFORMATION","WARNING"],"Navigational hazard, {d}.","항행 위험물이 있습니다. {d}","Received.","G"],
+["info",["INFORMATION"],"Incident in {place}.","{place}에서 사고가 발생했습니다.","Received.","G"],
+["info",["INFORMATION"],"No traffic information.","관련 교통정보가 없습니다.","Received.","G"],
+["info",["INFORMATION"],"Dredging operations in {place}.","{place}에서 준설 작업 중입니다.","Received.","G"],
+["info",["INFORMATION"],"Your position is {n} miles from {place}.","귀선은 {place}에서 {n}마일 떨어져 있습니다.","Received.","G"],
+["info",["INFORMATION"],"Visibility at {place} is {n} metres.","{place}의 시정은 {n}미터입니다.","Received.","G"],
+["info",["INFORMATION","WARNING"],"Gale expected in {place} at {t}.","{t}에 {place}에 강풍이 예상됩니다.","Received.","G"],
+["info",["INFORMATION"],"Wind at {place}, {dir}, {n} knots.","{place} 바람은 {dir}, {n}노트입니다.","Received.","G"],
+["info",["INFORMATION"],"Tide is rising.","조석이 오르고 있습니다.","Received.","G"],
+["info",["INFORMATION"],"Tide is falling.","조석이 내리고 있습니다.","Received.","G"],
+["info",["INFORMATION"],"Current speed {n} knots.","조류 속력은 {n}노트입니다.","Received.","G"],
+["info",["INFORMATION"],"Water level at {place} is {n} metres.","{place} 수위는 {n}미터입니다.","Received.","G"],
+["info",["INFORMATION"],"Speed limit {n} knots in {place}.","{place}의 속력 제한은 {n}노트입니다.","Received.","G"],
+["nav",["INSTRUCTION","ADVICE"],"Reduce speed.","감속하시오.","Reducing speed.","G"],
+["nav",["ADVICE","INSTRUCTION"],"Reduce to safe speed.","안전속력으로 줄이시오.","Reducing.","E"],
+["nav",["INSTRUCTION","ADVICE"],"Proceed at safe speed.","안전속력으로 진행하시오.","Proceeding.","G"],
+["nav",["INSTRUCTION"],"Do not exceed {n} knots.","{n}노트를 넘기지 마시오.","Not exceeding.","G"],
+["nav",["INSTRUCTION"],"Maintain speed.","현재 속력을 유지하시오.","Maintaining.","G"],
+["nav",["INSTRUCTION"],"Maintain your course.","현재 침로를 유지하시오.","Maintaining.","E"],
+["nav",["INSTRUCTION","ADVICE"],"Do not enter {place}.","{place}에 들어가지 마시오.","Not entering.","G"],
+["nav",["INSTRUCTION"],"Do not cross {place}.","{place}를 횡단하지 마시오.","Not crossing.","G"],
+["nav",["INSTRUCTION"],"Do not overtake.","추월하지 마시오.","Not overtaking.","G"],
+["nav",["INSTRUCTION"],"Do not proceed.","더 진행하지 마시오.","Stopping.","G"],
+["nav",["INSTRUCTION","ADVICE"],"Remain in present position.","현재 위치에 머무르시오.","Remaining.","G"],
+["nav",["INSTRUCTION","ADVICE"],"Remain outside {place}.","{place} 밖에 머무르시오.","Remaining outside.","G"],
+["nav",["INSTRUCTION","ADVICE"],"Proceed to {place}.","{place}로 진행하시오.","Proceeding.","G"],
+["nav",["INSTRUCTION","ADVICE"],"Return to {place}.","{place}로 복귀하시오.","Returning.","G"],
+["nav",["INSTRUCTION"],"Leave {place}.","{place}에서 벗어나시오.","Leaving.","G"],
+["nav",["ADVICE","INSTRUCTION"],"Avoid {place}.","{place}를 피하시오.","Avoiding.","G"],
+["nav",["INSTRUCTION","ADVICE"],"Keep clear of {d}.","{d}에서 떨어지시오.","Keeping clear.","G"],
+["nav",["INSTRUCTION","ADVICE"],"Keep a safe distance from {d}.","{d}에서 안전거리를 유지하시오.","Keeping distance.","G"],
+["nav",["ADVICE","WARNING"],"Navigate with caution.","주의하여 항행하시오.","Navigating with caution.","G"],
+["nav",["ADVICE","INSTRUCTION"],"Check your position.","위치를 확인하시오.","Checked.","G"],
+["nav",["ADVICE","INSTRUCTION"],"Wait for {d}.","{d}을(를) 기다리시오.","Waiting.","G"],
+["nav",["ANSWER"],"Permission to enter {place}.","{place} 진입을 허가합니다.","Entering.","G"],
+["nav",["ANSWER"],"Permission to cross {place}.","{place} 횡단을 허가합니다.","Crossing.","G"],
+["nav",["INSTRUCTION"],"No. Do not proceed to {place}.","불허합니다. {place}로 진행하지 마시오.","Not proceeding.","G"],
+["anch",["INSTRUCTION","ADVICE"],"Anchor in {place}.","{place}에 투묘하시오.","Anchoring.","G"],
+["anch",["INSTRUCTION"],"Do not anchor in {place}.","{place}에 투묘하지 마시오.","Not anchoring.","G"],
+["anch",["INFORMATION","INSTRUCTION"],"Anchoring prohibited in {place}.","{place}는 투묘 금지입니다.","Received.","G"],
+["anch",["INSTRUCTION","ADVICE"],"Anchor to wait for {d}.","{d}을(를) 기다리며 투묘하시오.","Anchoring.","G"],
+["anch",["REQUEST"],"Report when anchor dropped.","닻을 놓으면 보고하시오.","Will report.","G"],
+["anch",["REQUEST"],"Report when at anchor.","닻이 안정되면 보고하시오.","Will report.","G"],
+["anch",["REQUEST","INSTRUCTION"],"Heave up anchor at {t}.","{t}에 닻을 올리시오.","Heaving up.","G"],
+["anch",["REQUEST"],"Report when underway.","항해를 시작하면 보고하시오.","Will report.","G"],
+["anch",["ADVICE","REQUEST"],"Check your anchor position.","닻 위치를 확인하시오.","Checking.","G"],
+["anch",["WARNING"],"You are dragging anchor.","귀선이 주묘하고 있습니다.","Checking anchor.","G"],
+["anch",["INFORMATION"],"Berth occupied.","선석이 사용 중입니다.","Received.","G"],
+["anch",["INFORMATION"],"Berth available at {t}.","{t}에 선석을 쓸 수 있습니다.","Received.","G"],
+["anch",["INFORMATION"],"Berth changed to {d}.","선석이 {d}로 바뀌었습니다.","Received.","G"],
+["anch",["INFORMATION"],"Berthing delayed until {t}.","접안이 {t}까지 지연됩니다.","Received.","G"],
+["anch",["INSTRUCTION","ADVICE"],"Wait until berth is available.","선석이 빌 때까지 기다리시오.","Waiting.","G"],
+["anch",["REQUEST"],"Report when singled up.","싱글업되면 보고하시오.","Will report.","G"],
+["anch",["REQUEST"],"Report when ready to depart.","출항 준비가 되면 보고하시오.","Will report.","G"],
+["anch",["INFORMATION"],"Pilot boarding time {t}.","도선사 승선 시각은 {t}입니다.","Received.","G"],
+["anch",["INFORMATION"],"Pilot delayed.","도선사가 늦어집니다.","Received.","G"],
+["anch",["INFORMATION"],"Pilot cannot board.","도선사가 승선할 수 없습니다.","Received.","G"],
+["anch",["INFORMATION"],"Pilotage suspended.","도선이 중단되었습니다.","Received.","G"],
+["anch",["INFORMATION"],"Pilotage resumed.","도선이 재개되었습니다.","Received.","G"],
+["anch",["REQUEST","INSTRUCTION"],"Wait for pilot at {place}.","{place}에서 도선사를 기다리시오.","Waiting.","G"],
+["unsafe",["WARNING"],"You are running into danger.","귀선은 위험 쪽으로 가고 있습니다.","Altering course.","E"],
+["unsafe",["WARNING"],"You are approaching shallow water.","귀선이 얕은 수역에 접근 중입니다.","Altering course.","G"],
+["unsafe",["WARNING"],"You are approaching submerged wreck.","귀선이 침몰선에 접근 중입니다.","Altering course.","G"],
+["unsafe",["WARNING"],"Danger of close quarter situation with {v}.","{v}선과 근접 상황 위험이 있습니다.","Altering course.","G"],
+["unsafe",["WARNING","INFORMATION"],"You are leaving the fairway.","귀선이 항로를 벗어나고 있습니다.","Returning.","G"],
+["unsafe",["INFORMATION","WARNING"],"You have left the fairway.","귀선이 항로를 벗어났습니다.","Returning.","G"],
+["unsafe",["WARNING","INFORMATION"],"You have deviated from your route.","귀선이 계획 항로에서 벗어났습니다.","Correcting.","G"],
+["unsafe",["ADVICE","INSTRUCTION"],"Course to make good {n} degrees.","진행할 침로는 {n}도입니다.","Altering.","E"],
+["unsafe",["INSTRUCTION","ADVICE"],"Alter course to starboard.","우현으로 변침하시오.","Altering to starboard.","S"],
+["unsafe",["INSTRUCTION","ADVICE"],"Alter course to port.","좌현으로 변침하시오.","Altering to port.","S"],
+["unsafe",["INSTRUCTION"],"Stop your engines.","기관을 정지하시오.","Engines stopped.","S"],
+["fail",["QUESTION"],"Are you under command?","조종 가능합니까?","Yes. / No, not under command.","S"],
+["fail",["QUESTION"],"Is your engine working?","기관이 작동합니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Is your steering working?","조타가 작동합니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Do you require tug assistance?","예인선 지원이 필요합니까?","Yes. / No.","S"],
+["fail",["ADVICE","INSTRUCTION"],"Anchor if possible.","가능하면 투묘하시오.","Anchoring. / Cannot anchor.","S"],
+["fail",["INSTRUCTION"],"Show not under command signals.","조종불능 신호를 표시하시오.","Showing signals.","S"],
+["fail",["QUESTION"],"How long to repair?","수리에 얼마나 걸립니까?","About … minutes.","S"],
+["fail",["INFORMATION"],"Tug is on the way.","예인선이 가고 있습니다.","Received.","S"],
+["fail",["WARNING"],"Ship not under command ahead.","전방에 조종불능선이 있습니다.","Received.","S"],
+["fail",["QUESTION"],"What is the nature of your problem?","문제가 무엇입니까?","I have …","E"],
+["fail",["QUESTION"],"Do you require assistance?","도움이 필요합니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Is anyone injured?","다친 사람이 있습니까?","Yes, … persons. / No.","S"],
+["fail",["QUESTION"],"How many persons on board?","승선 인원이 몇 명입니까?","… persons.","S"],
+["fail",["QUESTION"],"Is there fire on board?","선내에 화재가 있습니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Is the fire under control?","화재가 진압 중입니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Are you taking in water?","물이 들어옵니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Is oil leaking?","기름이 새고 있습니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Do you require medical assistance?","의료 지원이 필요합니까?","Yes. / No.","S"],
+["fail",["QUESTION"],"Describe the damage.","피해 상황을 설명하시오.","…","E"],
+["fail",["INFORMATION"],"Rescue boat is on the way.","구조정이 가고 있습니다.","Received.","S"],
+["fail",["REQUEST"],"Report any change immediately.","변화가 있으면 즉시 보고하시오.","Will report.","S"]
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cat="all",fav=new Set();
+try{fav=new Set(JSON.parse(localStorage.getItem("vts-fav")||"[]"))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem("vts-fav",JSON.stringify([...fav]))}catch(e){}};
+const words=s=>s.split(/\s+/).map(w=>w.replace(/[.,;:!?]/g,"")).filter(Boolean);
+const wcOf=t=>words(t.replace(/\{\w+\}/g,"X")).length;
+const render=(tpl,vals,blank)=>tpl.replace(/\{(\w+)\}/g,(_,k)=>(vals[k]||"").trim()||blank(k));
+function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,1600)}
+function chunks(t){const w=t.split(/\s+/).filter(Boolean),o=[];for(let i=0;i<w.length;i+=4)o.push(w.slice(i,i+4).join(" "));return o}
+
+/* ---------- call-up format ---------- */
+const F={on:false,v:"",n:""};
+function readF(){F.on=$("#fmt-on").checked;F.v=$("#fmt-v").value.trim();F.n=$("#fmt-n").value.trim();document.querySelectorAll(".card").forEach(upd)}
+["#fmt-on","#fmt-v","#fmt-n"].forEach(s=>$(s).addEventListener("input",readF));
+const endWord=(m,en)=>m==="INFORMATION"||m==="ANSWER"||(m==="NONE"&&/^(Received|Disregard)/.test(en))?"Out.":"Over.";
+function parts(card){
+  const m=card.dataset.m,en=render(card.dataset.en,vals(card),()=>"____"),tx=card.dataset.tx||"only",a=[];
+  if(F.on&&(tx==="only"||tx==="first")){a.push((F.v||"____")+",");a.push("this is "+(F.n||"____")+" VTS.")}
+  if(m!=="NONE")a.push({mk:m+"."});
+  chunks(en).forEach(c=>a.push(c));
+  if(F.on&&(tx==="only"||tx==="last"))a.push(endWord(m,en));
+  return a;
+}
+const partText=a=>a.map(x=>typeof x==="string"?x:x.mk);
+const spoken=card=>partText(parts(card)).join(" ").replace(/\s+/g," ");
+
+/* ---------- cards ---------- */
+function cardHTML(p,o){
+  o=o||{};let [c,ms,en,ko,rep,src,why]=p;
+  ms=(Array.isArray(ms)?ms:[ms]).filter((x,i,a)=>MK[x]&&x!=="INTENTION"&&a.indexOf(x)===i);if(!ms.length)ms=["INFORMATION"];
+  en=String(en||"").replace(/\{(\w+)\}/g,(x,k)=>SLOT[k]?x:"____");ko=String(ko||"").replace(/\{(\w+)\}/g,(x,k)=>SLOT[k]?x:"____");
+  const m=ms[0],enH=esc(en).replace(/\{(\w+)\}/g,(_,k)=>`<input class="slot" data-k="${k}" placeholder="${SLOT[k]}" size="6" aria-label="${SLOT[k]} 입력">`);
+  const koH=esc(ko).replace(/\{(\w+)\}/g,(_,k)=>`<u data-ko="${k}">${SLOT[k]}</u>`);
+  const alts=ms.length>1?`<div class="alts" role="group" aria-label="마커 선택">마커 선택 ${ms.map((x,i)=>`<button class="mkb" data-mk="${x}" aria-pressed="${i===0}">${x}</button>`).join("")}</div>`:"";
+  return `<article class="card" style="--mk:var(${MK[m][1]})" data-en="${esc(en)}" data-ko="${esc(ko)}" data-m="${m}" data-ms="${esc(ms.join(","))}" data-tx="${o.tx||"only"}" data-why="${esc(why||"")}">
+      <div class="card-top"><div class="mk">${m==="NONE"?"마커 없음":m}<span>${MK[m][0]}</span></div><div class="r">${o.label?`<div class="step">${esc(o.label)}</div>`:""}<div class="wc" title="마커는 단어 수에 넣지 않습니다"></div></div></div>
+      ${alts}<p class="why">${esc(why||MK[m][2])}</p>
+      <div class="en">${enH}</div><div class="ko">${koH}</div>
+      <div class="pv"></div>
+      <div class="rep">${rep?`예상 응답 <b>${esc(String(rep))}</b>`:""}<span class="src">${SRC[src]||""}</span></div>
+      <div class="acts"><button class="btn pri" data-a="big">크게 보기</button><button class="btn" data-a="say">듣기</button><button class="btn" data-a="copy">복사</button><button class="btn" data-a="fav" aria-pressed="${fav.has(en)}" aria-label="즐겨찾기">${fav.has(en)?"★":"☆"}</button></div>
+    </article>`}
+function vals(card){const o={};card.querySelectorAll(".slot").forEach(i=>o[i.dataset.k]=i.value);return o}
+function upd(card){
+  const v=vals(card),t=render(card.dataset.en,v,()=>"•"),n=words(t).length,w=card.querySelector(".wc");
+  w.textContent=n+" / 7 단어"+(n>7?" 초과":"");w.classList.toggle("over",n>7);
+  card.querySelectorAll("u[data-ko]").forEach(u=>u.textContent=(v[u.dataset.ko]||"").trim()||SLOT[u.dataset.ko]);
+  card.querySelector(".pv").innerHTML=`<i>읽는 문장</i>${esc(spoken(card))}`;
+}
+function setMarker(card,m){
+  card.dataset.m=m;card.style.setProperty("--mk",`var(${MK[m][1]})`);
+  card.querySelector(".mk").innerHTML=`${m==="NONE"?"마커 없음":m}<span>${MK[m][0]}</span>`;
+  const first=card.dataset.ms.split(",")[0];card.querySelector(".why").textContent=(m===first&&card.dataset.why)?card.dataset.why:MK[m][2];
+  card.querySelectorAll(".mkb").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mk===m));upd(card);
+}
+function bind(el){
+el.addEventListener("input",e=>{if(e.target.classList.contains("slot"))upd(e.target.closest(".card"))});
+el.addEventListener("click",e=>{
+  const bc=e.target.closest("[data-bc]");
+  if(bc){const lines=[...el.querySelectorAll(".bframe-pre")].map(x=>x.textContent);const msgs=[...el.querySelectorAll(".card[data-tx='mid']")].map(c=>{const m=c.dataset.m;return(m==="NONE"?"":m+". ")+render(c.dataset.en,vals(c),()=>"____")});const post=el.querySelector(".bframe-post");copy([...lines,...msgs,post?post.textContent:""].join("\n"));return}
+  const mb=e.target.closest(".mkb");if(mb){setMarker(mb.closest(".card"),mb.dataset.mk);return}
+  const b=e.target.closest("[data-a]");if(!b)return;const card=b.closest(".card"),en=card.dataset.en,a=b.dataset.a;
+  const pc=parts(card);
+  if(a==="big"){const m=card.dataset.m;$("#bm").textContent=m==="NONE"?"절차어":m;
+    $("#bt").replaceChildren(...pc.map(x=>{const s=document.createElement("span");s.className="ch"+(typeof x==="object"?" mkc":"");s.textContent=typeof x==="string"?x:x.mk;return s}));
+    $("#bk").textContent=render(card.dataset.ko,vals(card),k=>SLOT[k]);$("#big").style.setProperty("--mk",getComputedStyle(card).getPropertyValue("--mk"));$("#big").hidden=false}
+  if(a==="copy")copy(spoken(card));
+  if(a==="say"){try{speechSynthesis.cancel();partText(pc).forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)})}catch(err){toast("이 기기는 읽어 주기를 지원하지 않습니다")}}
+  if(a==="fav"){fav.has(en)?fav.delete(en):fav.add(en);saveFav();b.setAttribute("aria-pressed",fav.has(en));b.textContent=fav.has(en)?"★":"☆";if(cat==="fav"&&el.id==="list")draw()}
+});
+}
+function copy(t){
+  const ok=()=>toast("복사했습니다");
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+  function fb(){try{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok()}catch(e){toast("복사할 수 없습니다")}}
+}
+$("#big").addEventListener("click",()=>$("#big").hidden=true);
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#big").hidden=true});
+
+/* ---------- phrase book ---------- */
+function mkChips(){
+  const defs=[["all","전체"],["fav","★ 즐겨찾기"],...CATS];
+  $("#chips").innerHTML=defs.map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${l}</button>`).join("");
+}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;mkChips();draw()});
+function draw(){
+  const q=$("#q").value.trim().toLowerCase();
+  const rows=P.filter(p=>(cat==="all"||(cat==="fav"?fav.has(p[2]):p[0]===cat))&&(!q||(p[2]+p[3]+p[1].join(" ")+p[1].map(m=>MK[m][0]).join(" ")).toLowerCase().includes(q)));
+  $("#cnt").textContent=rows.length+"개 문구";
+  const L=$("#list");
+  if(!rows.length){L.innerHTML=`<div class="empty">${cat==="fav"?"★를 눌러 자주 쓰는 문구를 모아 두세요.":"맞는 문구가 없습니다. 다른 낱말로 검색해 보세요."}</div>`;return}
+  L.innerHTML=rows.map(p=>cardHTML(p)).join("");
+  L.querySelectorAll(".card").forEach(upd);
+}
+$("#q").addEventListener("input",draw);
+bind($("#list"));bind($("#cv-out"));
+
+/* ---------- lint (G1132 / G1195) ---------- */
+const HARD={approximately:"about",vicinity:"area",commence:"start",utilize:"use",regarding:"about",currently:"now",terminate:"stop",decrease:"reduce",navigate:null,inform:"tell"};
+const HEDGE=/\b(could you|would you|can you|kindly|maybe|perhaps|i think|i was wondering|a little bit|would like to)\b/i;
+const MODAL=/\b(may|might|can|could|should|would)\b/i;
+const PHR={"slow down":"reduce speed","speed up":"increase speed","turn around":"alter course","keep away":"keep clear","carry on":"continue","go ahead":"proceed","pull over":"stop"};
+const NAVSTART=/^(no\.\s*)?(alter|proceed|anchor|stop|reduce|turn|enter|overtake|remain|wait(?!\s+for\s+pilot)|return|leave|cross|avoid|maintain(?!\s+watch)|do not|keep clear)\b/i;
+function lint(m,en){
+  const I=[],w=wcOf(en);
+  if(w>7)I.push(`${w}단어입니다. 7단어를 넘으니 둘로 나누세요.`);
+  if(/\b\w+'(t|s|re|ve|ll|d|m)\b/i.test(en))I.push("축약형을 풀어 쓰세요 (don't → do not).");
+  const h=en.match(HEDGE);
+  if(h)I.push(`"${h[0]}"는 완곡 표현입니다. 빼고 명령형이나 짧은 질문으로 말하세요.`);
+  else{const md=en.match(MODAL);if(md)I.push(`"${md[0]}"는 뜻이 모호한 조동사입니다. 명령형, ADVICE, "Are you able to …?"로 바꾸세요.`)}
+  Object.keys(PHR).forEach(k=>{if(en.toLowerCase().includes(k))I.push(`"${k}"는 구동사입니다. "${PHR[k]}"처럼 한 단어 동사로 바꾸세요.`)});
+  const f=en.match(/\b(um|uh|hm|thank you|please)\b/i);if(f)I.push(`"${f[0]}"는 불필요한 말입니다. 빼세요.`);
+  Object.keys(HARD).forEach(k=>{if(HARD[k]&&new RegExp("\\b"+k+"\\b","i").test(en))I.push(`"${k}" 대신 "${HARD[k]}"처럼 쉬운 낱말을 쓰세요.`)});
+  if(m==="INTENTION")I.push("INTENTION은 선박만 씁니다. VTS는 쓰지 않습니다.");
+  if(m==="ANSWER"&&/\?/.test(en))I.push("ANSWER에는 질문을 넣지 않습니다.");
+  if(m==="REQUEST"&&NAVSTART.test(en.trim()))I.push("항행에 관한 내용에는 REQUEST를 쓰지 않습니다. INSTRUCTION이나 ADVICE를 쓰세요.");
+  return I;
+}
+
+/* ---------- convert ---------- */
+const STD=P.map(p=>p[2]).join(" | ");
+const MKS=["INSTRUCTION","ADVICE","WARNING","INFORMATION","QUESTION","ANSWER","REQUEST"];
+function sysPrompt(){
+  return `You help a Korean maritime traffic controller (VTS operator) speak by radio to ships whose crews are not native English speakers. Convert the operator's intended message into radio English that follows IALA G1132 (VTS Voice Communications and Phraseology) and IMO SMCP.
+Output structure: each message is a message marker plus ONE phrase. The marker is spoken before the phrase.
+Marker definitions (G1132). Choose the marker that fits the situation:
+- INFORMATION: observed facts and situations only (traffic, weather, tide, status).
+- ADVICE: a recommendation; the decision stays with the ship, which must consider it carefully.
+- WARNING: alerts the ship to danger; it must pay immediate attention.
+- INSTRUCTION: directs the ship's action. Also use it when permission is refused (say "No." first in the phrase).
+- QUESTION: an interrogative message.
+- ANSWER: the reply to a previous question; it never contains another question. Permission granted is an ANSWER ("Permission to enter ...").
+- REQUEST: asks for something to be arranged or provided (reports, channel change, calls). Never use REQUEST for navigation or collision-avoidance actions.
+- INTENTION: ships only. Never use it.
+- Procedural words (Say again, Stand by, Received, Correction, Repeat) need no marker: use marker "NONE".
+When the operator could reasonably mean a binding instruction or a recommendation, give the more fitting one first and list the other valid markers in alt_markers.
+Phrase rules:
+- At most 7 words per phrase (the marker is not counted). Count every word. A slot counts as one word. No contractions. No polite padding (please, could you, kindly, thank you). Use simple common words and short imperative or question forms.
+- Never use the modal verbs may, might, can, could, should, would; avoid phrasal verbs and rare words when a plain word exists (slow down -> reduce speed); use the active voice; keep subject, verb and object together; put the action word before any condition ("Anchor if possible", not "If possible, anchor").
+- One idea per message. If the intent holds several ideas, split it into several messages in the order they should be sent (at most 6). Do not include the call-up of the vessel; the operator says it first.
+- Prefer these standard G1132 / SMCP phrases when they fit, changing only what is needed: ${STD}
+- Where a detail is not given, use a slot token: {v} vessel name, {ch} channel, {n} number, {place} place, {dir} direction, {t} time, {d} other detail. Keep any detail the operator did give, written in English (numbers spoken as digits, units stated). Use no other braces.
+- ko is a natural Korean rendering of that English phrase. reply is the usual short vessel reply in English, or "". why is one short Korean sentence saying why this marker fits.
+- broadcast: "safety" if the operator asks for a safety warning broadcast to all stations (Securite), "routine" if it is a routine information broadcast to all ships, otherwise "none".
+- note is one short Korean sentence, only if the operator's wording is unsafe, ambiguous, lacks authority, or something could not be kept; otherwise "".
+- alternatives: up to 2 other ways to say the FIRST message, same fields.
+Answer with a single JSON object and nothing else, in this shape: {"messages":[{"marker":"","alt_markers":[],"en":"","ko":"","reply":"","why":""}],"alternatives":[],"broadcast":"none","note":""}`;
+}
+function usrPrompt(text,bad){
+  return `${bad&&bad.length?`Your previous answer broke the rules: ${bad.map(b=>JSON.stringify(b)).join("; ")}. Fix them.\n`:""}Operator's intended message (Korean, or English): <<<${text}>>>`;
+}
+function norm(r){
+  const f=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.en==="string"&&x.en.trim()).map(x=>{
+    let m=String(x.marker||"").toUpperCase();if(m==="INTENTION"||!MK[m])m=m==="INTENTION"?"INFORMATION":(MK[m]?m:"INFORMATION");
+    const alts=(Array.isArray(x.alt_markers)?x.alt_markers:[]).map(y=>String(y).toUpperCase());
+    return {ms:[m,...alts],en:x.en.trim(),ko:String(x.ko||""),rep:String(x.reply||""),why:String(x.why||"")};});
+  const b=String((r&&r.broadcast)||"none");
+  return {msgs:f(r&&r.messages).slice(0,6),alts:f(r&&r.alternatives).slice(0,2),bc:b==="safety"||b==="routine"?b:"none",note:String((r&&r.note)||"")};
+}
+const problems=R=>[...R.msgs,...R.alts].map(x=>({x,i:lint(x.ms[0],x.en)})).filter(o=>o.i.length);
+function frame(kind){
+  const n=F.n||"____";
+  if(kind==="safety")return {pre:["Securite. Securite. Securite.","All stations. All stations. All stations.",`This is ${n} VTS. ${n} VTS. ${n} VTS.`],post:"Out."};
+  return {pre:["All ships. All ships. All ships.",`This is ${n} VTS.`],post:`All ships, this is ${n} VTS. Out.`};
+}
+function showCv(R,head){
+  const out=$("#cv-out");let h="";
+  const pr=problems(R);
+  if(R.note)h+=`<div class="cwarn">${esc(R.note)}</div>`;
+  if(head)h+=`<div class="cwarn">${esc(head)}</div>`;
+  if(pr.length)h+=`<div class="cwarn">규칙에 맞지 않는 부분이 남았습니다. 고쳐서 쓰거나 점검 탭에서 다듬으세요.<ul>${pr.map(o=>`<li>${esc(o.x.en)}: ${esc(o.i.join(" "))}</li>`).join("")}</ul></div>`;
+  const n=R.msgs.length;
+  if(R.bc!=="none"){
+    const fr=frame(R.bc);
+    h+=`<div class="cv-h">${R.bc==="safety"?"안전 방송 (Securite)":"정기 정보 방송"}</div><div class="frame">${fr.pre.map(l=>`<div class="bframe-pre">${esc(l)}</div>`).join("")}<div class="dim">↓ 아래 마커와 문구를 순서대로 말합니다</div></div>`;
+    h+=`<div class="list">`+R.msgs.map(x=>cardHTML(["cv",x.ms,x.en,x.ko,x.rep,"AI",x.why],{tx:"mid"})).join("")+`</div>`;
+    h+=`<div class="frame"><div class="bframe-post">${esc(fr.post)}</div></div><div class="acts"><button class="btn pri" data-bc="1">방송 전체 복사</button></div>`;
+  }else{
+    const groups=Math.ceil(n/2);
+    h+=`<div class="cv-h">${groups>1?"2문장씩 "+groups+"회에 나누어 송신":(n===2?"한 번에 송신 (2문장)":"교신문")}</div>`;
+    if(groups>1)h+=`<div class="cwarn">G1132는 한 번 송신에 마커 2개, 문구 2개까지만 권합니다. 한 회차를 보내고 상대의 복창을 확인한 뒤 다음 회차를 보내세요.</div>`;
+    h+=`<div class="list" style="margin-top:8px">`+R.msgs.map((x,i)=>{
+      const g=Math.floor(i/2),size=Math.min(2,n-g*2),pos=i%2;
+      const tx=size===1?"only":(pos===0?"first":"last");
+      const label=groups>1?`송신 ${g+1}/${groups}`:"";
+      return cardHTML(["cv",x.ms,x.en,x.ko,x.rep,"AI",x.why],{tx,label});
+    }).join("")+`</div>`;
+  }
+  if(R.alts.length)h+=`<div class="cv-h">첫 문장의 다른 표현</div><div class="list">`+R.alts.map(x=>cardHTML(["cv",x.ms,x.en,x.ko,x.rep,"AI",x.why])).join("")+`</div>`;
+  out.innerHTML=h;out.querySelectorAll(".card").forEach(upd);
+}
+const bg=s=>{const t=s.replace(/[\s.,?!{}()]/g,"");const o=new Set();for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
+function nearest(text){
+  const a=bg(text);if(!a.size)return[];
+  return P.map(p=>{const b=bg(p[3]);let k=0;a.forEach(x=>{if(b.has(x))k++});return[2*k/(a.size+b.size||1),p]}).filter(x=>x[0]>.12).sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>({ms:x[1][1],en:x[1][2],ko:x[1][3],rep:x[1][4],why:""}));
+}
+function fallback(text,why){
+  const R={msgs:nearest(text),alts:[],bc:"none",note:""};
+  if(!R.msgs.length){$("#cv-out").innerHTML=`<div class="cwarn">${esc(why)} 문구집에서도 가까운 문구를 찾지 못했습니다. 문구집 탭에서 찾아보세요.</div>`;return}
+  showCv(R,why+" 대신 문구집에서 가장 가까운 문구를 찾았습니다. 문장 그대로 변환한 결과가 아닙니다.");
+}
+/* ---------- Gemini settings (stored in this browser only) ---------- */
+const CFG={k:"vts-gemini-key",m:"vts-gemini-model"};
+const MODELS=[["gemini-3.5-flash-lite","gemini-3.5-flash-lite (기본, 빠르고 저렴)"],["gemini-3.8-flash","gemini-3.8-flash (더 정확, 비용 높음)"]];
+const MEM={};
+function cfgGet(k,d){try{const v=localStorage.getItem(k);if(v)return v}catch(e){}return MEM[k]||d}
+function cfgSet(k,v){if(v)MEM[k]=v;else delete MEM[k];try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true}catch(e){return false}}
+function keyState(){
+  const k=cfgGet(CFG.k,"");
+  $("#cv-key").textContent=k?`Gemini 키 저장됨 · 모델 ${cfgGet(CFG.m,MODELS[0][0])}`:"Gemini 키가 없습니다. 오른쪽 위 ⚙️에서 입력하면 변환됩니다. 지금은 문구집에서 비슷한 문구를 찾아 보여 줍니다.";
+}
+function cfgInit(){
+  $("#cfg-model").innerHTML=MODELS.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+  $("#cfg-key").value=cfgGet(CFG.k,"");
+  const m=cfgGet(CFG.m,MODELS[0][0]);$("#cfg-model").value=MODELS.some(x=>x[0]===m)?m:MODELS[0][0];
+  $("#gear").addEventListener("click",()=>{const c=$("#cfg");c.hidden=!c.hidden;$("#gear").setAttribute("aria-expanded",!c.hidden);if(!c.hidden)$("#cfg-key").focus()});
+  $("#cfg-show").addEventListener("click",()=>{const i=$("#cfg-key");i.type=i.type==="password"?"text":"password";$("#cfg-show").textContent=i.type==="password"?"보기":"숨기기"});
+  $("#cfg-save").addEventListener("click",()=>{
+    const ok1=cfgSet(CFG.k,$("#cfg-key").value.trim()),ok2=cfgSet(CFG.m,$("#cfg-model").value);keyState();
+    toast(ok1&&ok2?"저장했습니다":"이 브라우저는 저장을 막아 이번 실행에만 씁니다");
+  });
+  $("#cfg-clear").addEventListener("click",()=>{cfgSet(CFG.k,"");$("#cfg-key").value="";keyState();toast("키를 지웠습니다")});
+  keyState();
+}
+
+/* ---------- Gemini REST call ---------- */
+async function callGemini(key,model,system,user){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({system_instruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:{responseMimeType:"application/json"}}),
+      signal:ctl.signal});
+    if(!r.ok){let msg="";try{const j=await r.json();msg=(j.error&&j.error.message)||""}catch(e){}const e=new Error(msg||("HTTP "+r.status));e.status=r.status;throw e}
+    const j=await r.json();
+    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("").trim();
+    if(!t){const e=new Error("empty");e.status=-1;throw e}
+    return JSON.parse(t.replace(/^```(?:json)?\s*|\s*```$/g,""));
+  }finally{clearTimeout(to)}
+}
+function whyFail(e){
+  const s=e&&e.status,m=(e&&e.message)||"";
+  if(e&&e.name==="AbortError")return "응답이 30초 안에 오지 않아 중단했습니다.";
+  if(s===429)return `사용 한도를 넘었습니다(429). ${m}`;
+  if(s===404)return `모델 이름을 찾을 수 없습니다(404). ${m}`;
+  if(s===400||s===401||s===403)return `요청이 거부되었습니다(${s}). ${m}`;
+  if(s===-1)return "응답이 비어 있습니다.";
+  if(e instanceof SyntaxError)return `응답을 해석하지 못했습니다(${m}).`;
+  if(e instanceof TypeError)return `인터넷에 연결되지 않았거나 요청이 막혔습니다(${m}).`;
+  return `변환에 실패했습니다(${s||e&&e.name||"unknown"}: ${m}).`;
+}
+async function convert(){
+  const text=$("#cv-in").value.trim(),st=$("#cv-st"),go=$("#cv-go");
+  if(!text){st.textContent="바꿀 문장을 먼저 입력하세요.";return}
+  const key=cfgGet(CFG.k,""),model=cfgGet(CFG.m,MODELS[0][0]);
+  if(!key){st.textContent="";fallback(text,"Gemini API 키가 없습니다. ⚙️ 설정에서 입력하세요.");return}
+  if(navigator.onLine===false){st.textContent="";fallback(text,"오프라인입니다.");return}
+  go.disabled=true;st.textContent="교신문으로 바꾸는 중…";$("#cv-out").innerHTML="";
+  try{
+    let R=norm(await callGemini(key,model,sysPrompt(),usrPrompt(text)));
+    const bad=problems(R).map(o=>`${o.x.ms[0]}. ${o.x.en} -> ${o.i.join(" ")}`);
+    if(bad.length){
+      st.textContent="규칙에 맞게 다시 고치는 중…";
+      try{const R2=norm(await callGemini(key,model,sysPrompt(),usrPrompt(text,bad)));if(R2.msgs.length)R=R2}catch(e){}
+    }
+    if(!R.msgs.length)throw new SyntaxError("empty");
+    st.textContent="";showCv(R,"");
+  }catch(e){
+    st.textContent="";fallback(text,whyFail(e));
+  }finally{go.disabled=false}
+}
+$("#cv-go").addEventListener("click",convert);
+$("#p-cv").addEventListener("click",e=>{const b=e.target.closest("[data-cx]");if(b){$("#cv-in").value=b.dataset.cx;convert()}});
+
+/* ---------- checker ---------- */
+const MRE=/^\s*(INSTRUCTION|ADVICE|WARNING|INFORMATION|QUESTION|ANSWER|REQUEST|INTENTION)\b[\s.:,-]*/i;
+const UNIT=/^(knots?|kts?|miles?|nm|cables?|metres?|meters?|degrees?|minutes?|hours?|cm|m|percent)\b/i;
+function check(){
+  const s=$("#chk").value,T=$("#toks"),V=$("#verdict"),I=[];
+  const mm=s.match(MRE),marker=mm?mm[1].toUpperCase():null,body=mm?s.slice(mm[0].length):s,w=words(body);
+  T.innerHTML=(marker?`<span class="tok m">${marker}</span>`:"")+w.map((x,i)=>`<span class="tok${i>=7?" x":""}"><i>${i+1}</i>${esc(x)}</span>`).join("");
+  if(!w.length){V.textContent="";V.className="verdict";$("#issues").innerHTML="";return}
+  lint(marker,body).forEach(x=>I.push(x));
+  const nm=(s.match(/\b(INSTRUCTION|ADVICE|WARNING|INFORMATION|QUESTION|ANSWER|REQUEST|INTENTION)\b/g)||[]).length;
+  if(nm>2)I.push(`마커가 ${nm}개입니다. 한 번의 송신에는 마커 2개까지만 담으세요.`);
+  const ph=(body.match(/[.?!]+(\s|$)/g)||[]).length;if(ph>2)I.push(`문구가 ${ph}개입니다. 한 번의 송신에는 문구 2개까지만 담으세요.`);
+  if(!marker&&nm===0)I.push("마커가 없습니다. 마커는 선택이지만 긴급하거나 언어가 어려울 때 권장됩니다. 아래 버튼으로 붙이세요.");
+  if(/[,;]|\b(and|but|because|which|while|so)\b/i.test(body)&&w.length>3)I.push("한 문구에 두 가지 내용이 있을 수 있습니다. 문구 하나에는 주제 하나만 담으세요.");
+  const nums=[...body.matchAll(/\b(\d+(?:\.\d+)?)\b/g)].filter(x=>x[1].replace(".","").length<4);
+  nums.forEach(x=>{const after=body.slice(x.index+x[0].length).trim(),before=body.slice(0,x.index).trim().split(/\s+/).pop()||"";
+    if(!UNIT.test(after)&&!/^(channel|berth|anchorage|force|number|buoy|no)$/i.test(before))I.push(`숫자 ${x[0]} 뒤에 단위가 없습니다. 거리·속력·방위에는 단위를 말하세요.`)});
+  const ok=!I.length;V.className="verdict "+(ok?"ok":"no");
+  V.textContent=ok?`통과: 문구 ${w.length}단어, 쉬운 표현입니다.`:`확인할 점 ${I.length}개 (문구 ${w.length}단어)`;
+  $("#issues").innerHTML=I.map(x=>`<li>${esc(x)}</li>`).join("");
+}
+$("#chk").addEventListener("input",check);
+$("#p-ck").addEventListener("click",e=>{
+  const b=e.target.closest("[data-ex]");if(b){$("#chk").value=b.dataset.ex;check();return}
+  const a=e.target.closest("[data-addm]");if(a){const t=$("#chk").value.replace(MRE,"").trim();$("#chk").value=a.dataset.addm+". "+t;check()}
+});
+
+/* ---------- tabs ---------- */
+const TABS=[["t-cv","p-cv"],["t-ph","p-ph"],["t-ck","p-ck"],["t-rl","p-rl"]];
+TABS.forEach(([t,p])=>$("#"+t).addEventListener("click",()=>{TABS.forEach(([a,b])=>{$("#"+a).setAttribute("aria-selected",a===t);$("#"+b).hidden=b!==p});$("#fmt").hidden=!(p==="p-cv"||p==="p-ph");scrollTo(0,0)}));
+mkChips();draw();readF();cfgInit();
+</script>
+</body>
+</html>
