@@ -577,6 +577,11 @@ Phrase rules:
 - broadcast: "safety" if the operator asks for a safety warning broadcast to all stations (Securite), "routine" if it is a routine information broadcast to all ships, otherwise "none".
 - note is one short Korean sentence, only if the operator's wording is unsafe, ambiguous, lacks authority, or something could not be kept; otherwise "".
 - alternatives: up to 2 other ways to say the FIRST message, same fields.
+Few-shot examples (operator Korean -> exact JSON to return; copy this format, marker, word count and slot style):
+1) "항로 진입을 불허하고 항로 밖에서 대기하라고 해" -> {"messages":[{"marker":"INSTRUCTION","alt_markers":[],"en":"No. Wait outside {place}.","ko":"아니오. {place} 밖에서 기다리시오.","reply":"Waiting outside.","why":"허가를 거부하는 지시이므로 INSTRUCTION이고, 문구 첫머리에 No.를 둡니다."}],"alternatives":[],"broadcast":"none","note":""}
+2) "배에 불이 났는지 물어봐" -> {"messages":[{"marker":"QUESTION","alt_markers":[],"en":"Is there fire on board?","ko":"선내에 화재가 있습니까?","reply":"Yes. / No.","why":"상태를 묻는 질문이므로 QUESTION입니다."}],"alternatives":[],"broadcast":"none","note":""}
+3) "침몰선에 접근 중이라고 경고해" -> {"messages":[{"marker":"WARNING","alt_markers":[],"en":"You are approaching submerged wreck.","ko":"귀선이 침몰선에 접근 중입니다.","reply":"Altering course.","why":"즉시 위험을 알리는 문구이므로 WARNING입니다."}],"alternatives":[],"broadcast":"none","note":""}
+4) "감속하고 우현으로 변침하라고 해" -> {"messages":[{"marker":"INSTRUCTION","alt_markers":["ADVICE"],"en":"Reduce speed.","ko":"감속하시오.","reply":"Reducing speed.","why":"행동을 직접 지시하므로 INSTRUCTION입니다."},{"marker":"INSTRUCTION","alt_markers":["ADVICE"],"en":"Alter course to starboard.","ko":"우현으로 변침하시오.","reply":"Altering to starboard.","why":"두 가지 동작을 순서대로 보낼 두 번째 문장이며, 지시이므로 INSTRUCTION입니다."}],"alternatives":[],"broadcast":"none","note":""}
 Answer with a single JSON object and nothing else, in this shape: {"messages":[{"marker":"","alt_markers":[],"en":"","ko":"","reply":"","why":""}],"alternatives":[],"broadcast":"none","note":""}`;
 }
 function usrPrompt(text,bad){
@@ -634,7 +639,8 @@ function fallback(text,why){
 }
 /* ---------- Gemini settings (stored in this browser only) ---------- */
 const CFG={k:"vts-gemini-key",m:"vts-gemini-model"};
-const MODELS=[["gemini-3.5-flash-lite","gemini-3.5-flash-lite (기본, 빠르고 저렴)"],["gemini-3.8-flash","gemini-3.8-flash (더 정확, 비용 높음)"]];
+const MODELS=[["gemini-3.5-flash-lite","gemini-3.5-flash-lite (기본, 빠르고 저렴 · 무료 500회/일)"],["gemini-3.8-flash","gemini-3.8-flash (더 정확, 무료 20회/일 · 비용 높음)"],["gemini-3.6-flash","gemini-3.6-flash (중간, 무료 20회/일)"]];
+const FALLBACK=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash"];
 const MEM={};
 function cfgGet(k,d){try{const v=localStorage.getItem(k);if(v)return v}catch(e){}return MEM[k]||d}
 function cfgSet(k,v){if(v)MEM[k]=v;else delete MEM[k];try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true}catch(e){return false}}
@@ -663,7 +669,7 @@ async function callGemini(key,model,system,user){
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
       method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({system_instruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:{responseMimeType:"application/json"}}),
+      body:JSON.stringify({system_instruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:{responseMimeType:"application/json",temperature:0.15}}),
       signal:ctl.signal});
     if(!r.ok){let msg="";try{const j=await r.json();msg=(j.error&&j.error.message)||""}catch(e){}const e=new Error(msg||("HTTP "+r.status));e.status=r.status;throw e}
     const j=await r.json();
@@ -671,6 +677,36 @@ async function callGemini(key,model,system,user){
     if(!t){const e=new Error("empty");e.status=-1;throw e}
     return JSON.parse(t.replace(/^```(?:json)?\s*|\s*```$/g,""));
   }finally{clearTimeout(to)}
+}
+/* 503/429: wait about 1 second and retry the same model once, then fall back to other stable models */
+const RETRY_MS=1000;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const isBusy=e=>!!e&&(e.status===503||e.status===429);
+function modelChain(first,skip){
+  const chain=[first];
+  FALLBACK.forEach(m=>{if(m!==first&&!chain.includes(m)&&!(skip&&skip.has(m)))chain.push(m)});
+  MODELS.forEach(([m])=>{if(!chain.includes(m)&&!(skip&&skip.has(m)))chain.push(m)});
+  return chain;
+}
+async function callChain(key,first,system,user,onStatus,skip){
+  const chain=modelChain(first,skip);let lastErr=null;
+  for(let i=0;i<chain.length;i++){
+    const m=chain[i];
+    try{
+      try{return {json:await callGemini(key,m,system,user),model:m}}
+      catch(e){
+        if(!isBusy(e))throw e;
+        lastErr=e;if(onStatus)onStatus({phase:"retry",model:m,status:e.status});
+        await sleep(RETRY_MS);
+        return {json:await callGemini(key,m,system,user),model:m};
+      }
+    }catch(e){
+      lastErr=e;
+      if(!isBusy(e))throw e;
+      if(i<chain.length-1&&onStatus)onStatus({phase:"fallback",from:m,to:chain[i+1],status:e.status});
+    }
+  }
+  throw lastErr||new Error("no model");
 }
 function whyFail(e){
   const s=e&&e.status,m=(e&&e.message)||"";
@@ -690,15 +726,23 @@ async function convert(){
   if(!key){st.textContent="";fallback(text,"Gemini API 키가 없습니다. ⚙️ 설정에서 입력하세요.");return}
   if(navigator.onLine===false){st.textContent="";fallback(text,"오프라인입니다.");return}
   go.disabled=true;st.textContent="교신문으로 바꾸는 중…";$("#cv-out").innerHTML="";
+  const dead=new Set();
+  const onStatus=info=>{
+    if(info.phase==="retry")st.textContent=`일시 오류(${info.status}) · 1초 뒤 ${info.model}로 다시 시도하는 중…`;
+    else{dead.add(info.from);st.textContent=`${info.from} 응답 불가(${info.status}) · ${info.to} 모델로 전환하는 중…`}
+  };
   try{
-    let R=norm(await callGemini(key,model,sysPrompt(),usrPrompt(text)));
+    let res=await callChain(key,model,sysPrompt(),usrPrompt(text),onStatus,dead);
+    let R=norm(res.json),used=res.model;
     const bad=problems(R).map(o=>`${o.x.ms[0]}. ${o.x.en} -> ${o.i.join(" ")}`);
     if(bad.length){
       st.textContent="규칙에 맞게 다시 고치는 중…";
-      try{const R2=norm(await callGemini(key,model,sysPrompt(),usrPrompt(text,bad)));if(R2.msgs.length)R=R2}catch(e){}
+      try{const res2=await callChain(key,used,sysPrompt(),usrPrompt(text,bad),onStatus,dead);const R2=norm(res2.json);if(R2.msgs.length){R=R2;used=res2.model}}catch(e){}
     }
     if(!R.msgs.length)throw new SyntaxError("empty");
-    st.textContent="";showCv(R,"");
+    const fell=used!==model;
+    st.textContent=fell?`자동 폴백: 기본 모델 ${model} 대신 ${used} 모델로 처리했습니다.`:"";
+    showCv(R,fell?`자동 폴백: ${model} 응답이 막혀 ${used} 모델로 변환했습니다.`:"");
   }catch(e){
     st.textContent="";fallback(text,whyFail(e));
   }finally{go.disabled=false}
